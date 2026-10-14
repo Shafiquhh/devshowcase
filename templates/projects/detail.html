@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ project.title }} — DevShowcase{% endblock %}
+{% block meta_description %}{{ project.description|truncatewords:30 }}{% endblock %}
+
+{% block content %}
+<!-- Detail Hero -->
+<section class="detail-hero">
+  <div class="container">
+    <div class="row align-items-start g-4">
+      <div class="col-lg-8">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+          <ol class="breadcrumb" style="background:transparent;padding:0;margin:0;font-size:0.825rem;">
+            <li class="breadcrumb-item"><a href="{% url 'projects:home' %}" style="color:var(--text-muted);">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'projects:search' %}?category={{ project.category }}" style="color:var(--text-muted);">{{ project.get_category_display }}</a></li>
+            <li class="breadcrumb-item active" style="color:var(--text-secondary);">{{ project.title|truncatechars:40 }}</li>
+          </ol>
+        </nav>
+
+        <h1 class="detail-title">{{ project.title }}</h1>
+
+        <div class="detail-meta">
+          <span class="meta-chip category-chip">
+            <i class="bi bi-tag"></i> {{ project.get_category_display }}
+          </span>
+          <span class="meta-chip">
+            <i class="bi bi-calendar3"></i>
+            {{ project.created_at|date:"M d, Y" }}
+          </span>
+          {% if project.updated_at != project.created_at %}
+          <span class="meta-chip">
+            <i class="bi bi-pencil"></i> Updated {{ project.updated_at|date:"M d, Y" }}
+          </span>
+          {% endif %}
+        </div>
+
+        <!-- Like button (main) -->
+        <div class="mt-4">
+          {% if user.is_authenticated and user != project.author %}
+          <button
+            class="detail-like-btn {% if is_liked %}liked{% endif %}"
+            data-like-url="{% url 'projects:toggle_like' project.slug %}"
+            aria-label="{% if is_liked %}Unlike{% else %}Like{% endif %} this project"
+            id="detail-like-btn"
+          >
+            <i class="bi {% if is_liked %}bi-heart-fill{% else %}bi-heart{% endif %} like-icon" style="font-size:1.1rem;"></i>
+            {% if is_liked %}Liked{% else %}Like{% endif %}
+            <span class="like-count-display like-count">{{ like_count }}</span>
+          </button>
+          {% elif user == project.author %}
+          <span class="detail-like-btn" style="cursor:default;opacity:0.7;" title="You can't like your own project">
+            <i class="bi bi-heart-fill like-icon" style="font-size:1.1rem;"></i>
+            <span class="like-count-display">{{ like_count }}</span> likes received
+          </span>
+          {% else %}
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="detail-like-btn" id="detail-like-login-btn">
+            <i class="bi bi-heart like-icon" style="font-size:1.1rem;"></i>
+            Like
+            <span class="like-count-display">{{ like_count }}</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Owner actions -->
+      {% if is_owner %}
+      <div class="col-lg-4">
+        <div class="detail-card">
+          <h2 class="detail-card-title" style="font-size:0.875rem;">
+            <i class="bi bi-gear"></i> Project Actions
+          </h2>
+          <div class="d-flex flex-column gap-2">
+            <a href="{% url 'projects:edit' project.slug %}" class="btn-outline-accent" id="edit-project-btn">
+              <i class="bi bi-pencil"></i> Edit Project
+            </a>
+            <button
+              class="btn-danger-outline"
+              data-bs-toggle="modal"
+              data-bs-target="#deleteModal"
+              id="delete-project-trigger"
+            >
+              <i class="bi bi-trash"></i> Delete Project
+            </button>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Detail Body -->
+<div class="detail-body">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Main content -->
+      <div class="col-lg-8">
+        <!-- Gallery -->
+        {% if project.thumbnail or images %}
+        <div class="detail-card">
+          <h2 class="detail-card-title"><i class="bi bi-images"></i> Gallery</h2>
+          {% if project.thumbnail %}
+            <div class="gallery-main" id="gallery-main-container">
+              <img
+                id="gallery-main-img"
+                src="{{ project.thumbnail.url }}"
+                alt="{{ project.title }}"
+                style="transition: opacity 0.15s ease; cursor: zoom-in; max-width:100%; max-height:100%; object-fit: contain;"
+              />
+            </div>
+            {% if images %}
+            <div class="gallery-thumbs mt-3">
+              <div class="gallery-thumb active" data-full="{{ project.thumbnail.url }}">
+                <img src="{{ project.thumbnail.url }}" alt="Thumbnail" />
+              </div>
+              {% for img in images %}
+              <div class="gallery-thumb" data-full="{{ img.image.url }}">
+                <img src="{{ img.image.url }}" alt="Screenshot {{ forloop.counter }}" />
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          {% elif images %}
+            <div class="gallery-main" id="gallery-main-container">
+              <img
+                id="gallery-main-img"
+                src="{{ images.0.image.url }}"
+                alt="{{ project.title }}"
+                style="transition: opacity 0.15s ease; cursor: zoom-in; max-width:100%; max-height:100%; object-fit: contain;"
+              />
+            </div>
+            {% if images|length > 1 %}
+            <div class="gallery-thumbs mt-3">
+              {% for img in images %}
+              <div class="gallery-thumb {% if forloop.first %}active{% endif %}" data-full="{{ img.image.url }}">
+                <img src="{{ img.image.url }}" alt="Screenshot {{ forloop.counter }}" />
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Description -->
+        <div class="detail-card">
+          <h2 class="detail-card-title"><i class="bi bi-file-text"></i> About This Project</h2>
+          <div class="detail-description">{{ project.description }}</div>
+        </div>
+
+        <!-- Screenshots owned by user (edit option) -->
+        {% if is_owner and images %}
+        <div class="detail-card">
+          <h2 class="detail-card-title"><i class="bi bi-images"></i> Manage Screenshots</h2>
+          <div class="row g-2">
+            {% for img in images %}
+            <div class="col-4 col-md-3" id="img-container-{{ img.pk }}">
+              <div style="position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1;border:1px solid var(--border);">
+                <img src="{{ img.image.url }}" alt="Screenshot {{ forloop.counter }}" style="width:100%;height:100%;object-fit:cover;" />
+                <button
+                  class="preview-remove"
+                  style="position:absolute;top:4px;right:4px;"
+                  onclick="deleteImage({{ img.pk }}, '{{ img.image.url }}')"
+                  aria-label="Delete screenshot"
+                  id="del-img-{{ img.pk }}"
+                >
+                  <i class="bi bi-x"></i>
+                </button>
+              </div>
+              <p style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;text-align:center;">
+                {{ img.width }}×{{ img.height }}
+              </p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+        <!-- Creator -->
+        <div class="detail-card">
+          <h2 class="detail-card-title"><i class="bi bi-person-circle"></i> Creator</h2>
+          <div class="author-card">
+            {% if project.author.profile.avatar %}
+              <img src="{{ project.author.profile.avatar.url }}" alt="{{ project.author.username }}" class="author-avatar" />
+            {% else %}
+              <div class="author-avatar-placeholder">{{ project.author.username|slice:":1"|upper }}</div>
+            {% endif %}
+            <div class="author-info">
+              <h6><a href="{% url 'accounts:profile' project.author.username %}" style="color:var(--text-primary);">{{ project.author.get_full_name|default:project.author.username }}</a></h6>
+              <p>@{{ project.author.username }}</p>
+              {% if project.author.profile.bio %}
+              <p style="font-size:0.8rem;margin-top:4px;">{{ project.author.profile.bio|truncatewords:15 }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Links -->
+        {% if project.github_url or project.demo_url %}
+        <div class="detail-card">
+          <h2 class="detail-card-title"><i class="bi bi-link-45deg"></i> Links</h2>
+          {% if project.github_url %}
+          <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="detail-link-btn" id="github-link">
+            <i class="bi bi-github"></i>
+            <span>View on GitHub</span>
+          </a>
+          {% endif %}
+          {% if project.demo_url %}
+          <a href="{{ project.demo_url }}" target="_blank" rel="noopener noreferrer" class="detail-link-btn" id="demo-link">
+            <i class="bi bi-box-arrow-up-right"></i>
+            <span>Live Demo</span>
+          </a>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Tags -->
+        {% if project.tags.exists %}
+        <div class="detail-card">
+          <h2 class="detail-card-title"><i class="bi bi-hash"></i> Technologies</h2>
+          <div class="detail-tags">
+            {% for tag in project.tags.all %}
+            <a href="{% url 'projects:search' %}?tag={{ tag.slug }}" class="detail-tag">#{{ tag.name }}</a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Stats -->
+        <div class="detail-card">
+          <h2 class="detail-card-title"><i class="bi bi-bar-chart"></i> Stats</h2>
+          <div class="d-flex flex-column gap-2">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:1px solid var(--border);">
+              <span style="color:var(--text-muted);font-size:0.875rem;"><i class="bi bi-heart me-2"></i>Total likes</span>
+              <strong style="color:var(--accent);" id="stats-like-count">{{ like_count }}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:1px solid var(--border);">
+              <span style="color:var(--text-muted);font-size:0.875rem;"><i class="bi bi-calendar me-2"></i>Published</span>
+              <strong>{{ project.created_at|date:"M d, Y" }}</strong>
+            </div>
+            {% if images %}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;">
+              <span style="color:var(--text-muted);font-size:0.875rem;"><i class="bi bi-images me-2"></i>Screenshots</span>
+              <strong>{{ images|length }}</strong>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+{% if is_owner %}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel">
+          <i class="bi bi-exclamation-triangle text-danger me-2"></i>Delete Project
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-secondary);">
+          Are you sure you want to delete <strong style="color:var(--text-primary);">"{{ project.title }}"</strong>?
+          This action is <strong style="color:var(--danger);">permanent</strong> and cannot be undone.
+          All images and likes will be removed.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline-accent" data-bs-dismiss="modal" id="cancel-delete-btn">Cancel</button>
+        <form method="post" action="{% url 'projects:delete' project.slug %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-danger-outline" id="confirm-delete-btn">
+            <i class="bi bi-trash"></i> Delete Permanently
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function deleteImage(imageId, imageUrl) {
+  if (!confirm('Remove this screenshot permanently?')) return;
+  try {
+    const res = await fetch(`/image/${imageId}/delete/`, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': '{{ csrf_token }}', 'X-Requested-With': 'XMLHttpRequest' },
+    });
+    const data = await res.json();
+    if (data.success) {
+      const container = document.getElementById(`img-container-${imageId}`);
+      if (container) container.remove();
+      showToast('Screenshot removed.', 'success');
+    }
+  } catch (e) {
+    showToast('Failed to remove screenshot.', 'error');
+  }
+}
+</script>
+{% endblock %}

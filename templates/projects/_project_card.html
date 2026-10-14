@@ -1,0 +1,124 @@
+{% load static %}
+<article class="prow-card" data-project-id="{{ project.pk }}" id="project-row-{{ project.pk }}">
+  <!-- Left: Rank + Thumbnail -->
+  <div class="prow-rank-box {% if rank == 1 %}rank-1{% elif rank == 2 %}rank-2{% elif rank == 3 %}rank-3{% endif %}" title="Rank #{{ rank|default:'-' }}">
+    {% if rank == 1 %}
+      <i class="bi bi-trophy-fill rank-trophy"></i>
+      <span class="rank-num">1</span>
+    {% elif rank == 2 %}
+      <i class="bi bi-award-fill rank-medal"></i>
+      <span class="rank-num">2</span>
+    {% elif rank == 3 %}
+      <i class="bi bi-award-fill rank-medal"></i>
+      <span class="rank-num">3</span>
+    {% elif rank %}
+      <span class="rank-hash">#</span>
+      <span class="rank-num">{{ rank }}</span>
+    {% else %}
+      <i class="bi bi-star rank-icon"></i>
+    {% endif %}
+  </div>
+
+  <!-- Thumbnail -->
+  <a href="{{ project.get_absolute_url }}" class="prow-thumb-link" aria-label="View {{ project.title }}">
+    {% if project.thumbnail %}
+      <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" class="prow-thumb" loading="lazy" />
+    {% elif project.images.exists %}
+      <img src="{{ project.images.first.image.url }}" alt="{{ project.title }}" class="prow-thumb" loading="lazy" />
+    {% else %}
+      <div class="prow-thumb-placeholder">
+        <i class="bi bi-code-slash"></i>
+      </div>
+    {% endif %}
+  </a>
+
+  <!-- Center Content -->
+  <div class="prow-body">
+    <div class="prow-top-line">
+      <a href="{{ project.get_absolute_url }}" class="prow-title">{{ project.title }}</a>
+      <span class="prow-cat-pill">{{ project.get_category_display }}</span>
+      {% if tab == 'today' and project.tab_likes %}
+      <span class="prow-tab-likes-pill" title="{{ project.tab_likes }} like{{ project.tab_likes|pluralize }} received today">
+        <i class="bi bi-fire text-warning"></i> +{{ project.tab_likes }} today
+      </span>
+      {% elif tab == 'week' and project.tab_likes %}
+      <span class="prow-tab-likes-pill" title="{{ project.tab_likes }} like{{ project.tab_likes|pluralize }} received this week">
+        <i class="bi bi-calendar-week text-info"></i> +{{ project.tab_likes }} this week
+      </span>
+      {% endif %}
+      {% if project.demo_url %}
+      <a href="{{ project.demo_url }}" target="_blank" rel="noopener" class="prow-ext-icon demo" title="Live Demo">
+        <i class="bi bi-box-arrow-up-right"></i>
+      </a>
+      {% endif %}
+      {% if project.github_url %}
+      <a href="{{ project.github_url }}" target="_blank" rel="noopener" class="prow-ext-icon github" title="GitHub Repository">
+        <i class="bi bi-github"></i>
+      </a>
+      {% endif %}
+    </div>
+
+    <p class="prow-desc">{{ project.description }}</p>
+
+    <div class="prow-bottom-line">
+      <a href="{% url 'accounts:profile' project.author.username %}" class="prow-author">
+        {% if project.author.profile.avatar %}
+          <img src="{{ project.author.profile.avatar.url }}" alt="{{ project.author.username }}" class="prow-avatar" />
+        {% else %}
+          <div class="prow-avatar-initial">{{ project.author.username|slice:":1"|upper }}</div>
+        {% endif %}
+        <span class="prow-username">{{ project.author.username }}</span>
+      </a>
+
+      {% if project.tags.exists %}
+      <div class="prow-tags">
+        {% for tag in project.tags.all|slice:":4" %}
+        <a href="{% url 'projects:search' %}?tag={{ tag.slug }}" class="prow-tag">#{{ tag.name }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <span class="prow-time">
+        <i class="bi bi-clock"></i> {{ project.created_at|timesince }} ago
+      </span>
+    </div>
+  </div>
+
+  <!-- Right Upvote Action -->
+  <div class="prow-upvote-box">
+    {% if user.is_authenticated %}
+      {% if user == project.author %}
+        <div class="prow-vote-btn is-own" title="You cannot upvote your own project">
+          <i class="bi bi-caret-up-fill vote-icon like-icon upvote-arrow"></i>
+          <span class="like-count">{{ project.total_likes }}</span>
+          <span class="vote-label">Votes</span>
+        </div>
+      {% else %}
+        <button
+          class="prow-vote-btn card-like-btn {% if project.pk in liked_ids %}liked{% endif %}"
+          data-like-url="{% url 'projects:toggle_like' project.slug %}"
+          aria-label="{% if project.pk in liked_ids %}Unlike{% else %}Upvote{% endif %} {{ project.title }}"
+          id="like-btn-{{ project.pk }}"
+        >
+          <i class="bi bi-caret-up-fill vote-icon like-icon upvote-arrow"></i>
+          <span class="like-count">{{ project.total_likes }}</span>
+          <span class="vote-label">Upvote</span>
+        </button>
+      {% endif %}
+    {% else %}
+      <button
+        class="prow-vote-btn card-like-btn"
+        data-like-url="{% url 'projects:toggle_like' project.slug %}"
+        data-requires-auth="true"
+        data-login-url="{% url 'accounts:login' %}?next={{ request.path }}"
+        aria-label="Upvote {{ project.title }} (login required)"
+        id="like-btn-{{ project.pk }}"
+        title="Login to upvote this project"
+      >
+        <i class="bi bi-caret-up-fill vote-icon like-icon upvote-arrow"></i>
+        <span class="like-count">{{ project.total_likes }}</span>
+        <span class="vote-label">Upvote</span>
+      </button>
+    {% endif %}
+  </div>
+</article>

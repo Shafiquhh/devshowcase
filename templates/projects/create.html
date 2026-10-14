@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} — DevShowcase{% endblock %}
+
+{% block content %}
+<section class="form-section">
+  <div class="container" style="max-width: 820px;">
+
+    <!-- Header -->
+    <div class="mb-4">
+      <a href="{% if project %}{{ project.get_absolute_url }}{% else %}{% url 'projects:home' %}{% endif %}" style="color:var(--text-muted);font-size:0.875rem;display:inline-flex;align-items:center;gap:0.375rem;margin-bottom:1rem;text-decoration:none;">
+        <i class="bi bi-arrow-left"></i> {% if project %}Back to project{% else %}Back to home{% endif %}
+      </a>
+      <h1 style="font-size:2rem;font-weight:800;margin-bottom:0.5rem;">{{ title }}</h1>
+      <p style="color:var(--text-muted);">
+        {% if project %}Update your project details and images.{% else %}Share your work with the developer community.{% endif %}
+      </p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" id="project-form" novalidate>
+      {% csrf_token %}
+
+      <!-- Project Info -->
+      <div class="form-card mb-4">
+        <h2 class="form-section-title">
+          <i class="bi bi-info-circle"></i> Project Information
+        </h2>
+
+        <div class="mb-3">
+          <label for="{{ form.title.id_for_label }}" class="form-label">
+            Project Title <span style="color:var(--danger);">*</span>
+          </label>
+          {{ form.title }}
+          {% if form.title.errors %}
+            <div class="invalid-feedback d-block">{{ form.title.errors|join:', ' }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.description.id_for_label }}" class="form-label">
+            Description <span style="color:var(--danger);">*</span>
+          </label>
+          {{ form.description }}
+          <div class="form-text">Describe your project: what it does, what problem it solves, and what you learned.</div>
+          {% if form.description.errors %}
+            <div class="invalid-feedback d-block">{{ form.description.errors|join:', ' }}</div>
+          {% endif %}
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="{{ form.category.id_for_label }}" class="form-label">
+              Category <span style="color:var(--danger);">*</span>
+            </label>
+            {{ form.category }}
+            {% if form.category.errors %}
+              <div class="invalid-feedback d-block">{{ form.category.errors|join:', ' }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.tags_input.id_for_label }}" class="form-label">
+              {{ form.tags_input.label }}
+            </label>
+            {{ form.tags_input }}
+            <div class="form-text">{{ form.tags_input.help_text }}</div>
+            {% if form.tags_input.errors %}
+              <div class="invalid-feedback d-block">{{ form.tags_input.errors|join:', ' }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Links -->
+      <div class="form-card mb-4">
+        <h2 class="form-section-title">
+          <i class="bi bi-link-45deg"></i> Links (Optional)
+        </h2>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="{{ form.github_url.id_for_label }}" class="form-label">GitHub Repository</label>
+            {{ form.github_url }}
+            {% if form.github_url.errors %}
+              <div class="invalid-feedback d-block">{{ form.github_url.errors|join:', ' }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.demo_url.id_for_label }}" class="form-label">Live Demo URL</label>
+            {{ form.demo_url }}
+            {% if form.demo_url.errors %}
+              <div class="invalid-feedback d-block">{{ form.demo_url.errors|join:', ' }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Images -->
+      <div class="form-card mb-4">
+        <h2 class="form-section-title">
+          <i class="bi bi-images"></i> Images (Optional)
+        </h2>
+
+        <!-- Thumbnail -->
+        <div class="mb-4">
+          <label class="form-label">Project Thumbnail</label>
+          <p class="form-text mb-2">The main image displayed on cards and at the top of your project page.</p>
+
+          {% if project and project.thumbnail %}
+          <div class="mb-3 d-flex align-items-center gap-3" id="current-thumbnail">
+            <img src="{{ project.thumbnail.url }}" alt="Current thumbnail" style="width:80px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" id="thumbnail-preview" />
+            <span style="color:var(--text-muted);font-size:0.8rem;">Current thumbnail</span>
+          </div>
+          {% else %}
+          <img id="thumbnail-preview" src="" alt="Thumbnail preview" style="display:none;width:120px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--accent);margin-bottom:0.75rem;" />
+          {% endif %}
+
+          <div class="upload-zone" data-input-id="thumbnail-upload" style="padding:1.25rem;">
+            {{ form.thumbnail }}
+            <div class="mt-2" style="pointer-events:none;">
+              <i class="bi bi-image upload-zone-icon" style="font-size:1.75rem;"></i>
+              <p class="upload-zone-text">Click or drag to upload thumbnail</p>
+              <p class="upload-zone-hint">JPEG, PNG, WebP · Max 5 MB</p>
+            </div>
+          </div>
+          {% if form.thumbnail.errors %}
+            <div class="invalid-feedback d-block">{{ form.thumbnail.errors|join:', ' }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Additional images -->
+        <div>
+          <label class="form-label">
+            Additional Screenshots
+            {% if project %}
+              <span style="color:var(--text-muted);font-size:0.8rem;">({{ project.images.count }}/5 uploaded)</span>
+            {% endif %}
+          </label>
+          <p class="form-text mb-2">Upload up to 5 project screenshots. These appear in the image gallery.</p>
+
+          <!-- Existing images (edit mode) -->
+          {% if existing_images %}
+          <div class="row g-2 mb-3">
+            {% for img in existing_images %}
+            <div class="col-3 col-md-2" id="img-container-{{ img.pk }}">
+              <div style="position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1;border:1px solid var(--border);">
+                <img src="{{ img.image.url }}" alt="Screenshot {{ forloop.counter }}" style="width:100%;height:100%;object-fit:cover;" />
+                <button
+                  type="button"
+                  class="preview-remove"
+                  style="position:absolute;top:4px;right:4px;"
+                  onclick="deleteImage({{ img.pk }})"
+                  id="del-{{ img.pk }}"
+                >
+                  <i class="bi bi-x"></i>
+                </button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="upload-zone" data-input-id="project-images-upload">
+            {{ image_form.images }}
+            <div class="mt-2" style="pointer-events:none;">
+              <i class="bi bi-cloud-upload upload-zone-icon" style="font-size:1.75rem;"></i>
+              <p class="upload-zone-text">Click or drag to upload screenshots</p>
+              <p class="upload-zone-hint">Up to 5 images · JPEG, PNG, WebP · Max 5 MB each</p>
+            </div>
+          </div>
+          {% if image_form.images.errors %}
+            <div class="invalid-feedback d-block">
+              {% for error in image_form.images.errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <button type="submit" class="btn-submit" id="submit-project-btn">
+          <i class="bi {% if project %}bi-check-lg{% else %}bi-rocket-takeoff{% endif %}"></i>
+          {% if project %}Save Changes{% else %}Publish Project{% endif %}
+        </button>
+        <a href="{% if project %}{{ project.get_absolute_url }}{% else %}{% url 'projects:home' %}{% endif %}" class="btn-outline-accent" id="cancel-form-btn">
+          Cancel
+        </a>
+        {% if project %}
+        <button type="button" class="btn-danger-outline ms-auto" data-bs-toggle="modal" data-bs-target="#deleteModal" id="delete-from-edit-btn">
+          <i class="bi bi-trash"></i> Delete Project
+        </button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Delete modal (edit mode) -->
+{% if project %}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel">
+          <i class="bi bi-exclamation-triangle text-danger me-2"></i>Delete Project
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-secondary);">Delete <strong style="color:var(--text-primary);">"{{ project.title }}"</strong> permanently?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline-accent" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" action="{% url 'projects:delete' project.slug %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-danger-outline" id="confirm-delete-edit-btn">
+            <i class="bi bi-trash"></i> Delete
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+{% if project %}
+async function deleteImage(imageId) {
+  if (!confirm('Remove this screenshot?')) return;
+  try {
+    const res = await fetch(`/image/${imageId}/delete/`, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': '{{ csrf_token }}', 'X-Requested-With': 'XMLHttpRequest' },
+    });
+    const data = await res.json();
+    if (data.success) {
+      const el = document.getElementById(`img-container-${imageId}`);
+      if (el) el.remove();
+      showToast('Screenshot removed.', 'success');
+    }
+  } catch (e) {
+    showToast('Failed to remove screenshot.', 'error');
+  }
+}
+{% endif %}
+</script>
+{% endblock %}

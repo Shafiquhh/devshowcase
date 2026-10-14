@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile_user.username }}'s Profile — DevShowcase{% endblock %}
+
+{% block content %}
+<!-- Profile Hero -->
+<section class="profile-hero">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-auto">
+        {% if profile.avatar %}
+          <img src="{{ profile.avatar.url }}" alt="{{ profile_user.username }}" class="profile-avatar-lg" />
+        {% else %}
+          <div class="profile-avatar-placeholder-lg">{{ profile_user.username|slice:":1"|upper }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col">
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+          <div>
+            <h1 class="profile-name">
+              {{ profile_user.get_full_name|default:profile_user.username }}
+            </h1>
+            <p class="profile-username">@{{ profile_user.username }}</p>
+            {% if profile.bio %}
+            <p style="color:var(--text-secondary);font-size:0.9rem;margin-top:0.5rem;max-width:500px;">{{ profile.bio }}</p>
+            {% endif %}
+
+            <!-- Social links -->
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              {% if profile.website %}
+              <a href="{{ profile.website }}" target="_blank" rel="noopener" class="social-link-btn" id="profile-website">
+                <i class="bi bi-globe"></i> Website
+              </a>
+              {% endif %}
+              {% if profile.github_username %}
+              <a href="https://github.com/{{ profile.github_username }}" target="_blank" rel="noopener" class="social-link-btn" id="profile-github">
+                <i class="bi bi-github"></i> {{ profile.github_username }}
+              </a>
+              {% endif %}
+              {% if profile.twitter_username %}
+              <a href="https://twitter.com/{{ profile.twitter_username }}" target="_blank" rel="noopener" class="social-link-btn" id="profile-twitter">
+                <i class="bi bi-twitter-x"></i> @{{ profile.twitter_username }}
+              </a>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if is_own_profile %}
+          <a href="{% url 'accounts:edit_profile' profile_user.username %}" class="btn-outline-accent" id="edit-profile-btn">
+            <i class="bi bi-pencil"></i> Edit Profile
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mt-2">
+      <div class="col-6 col-md-3">
+        <div class="profile-stat">
+          <span class="profile-stat-num">{{ profile.total_projects }}</span>
+          <span class="profile-stat-label">Projects</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="profile-stat">
+          <span class="profile-stat-num">{{ profile.total_likes_received }}</span>
+          <span class="profile-stat-label">Likes Received</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="profile-stat">
+          <span class="profile-stat-num">{{ profile_user.date_joined|date:"Y" }}</span>
+          <span class="profile-stat-label">Member Since</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="profile-stat">
+          {% with liked_count=profile_user.likes.count %}
+          <span class="profile-stat-num">{{ liked_count }}</span>
+          {% endwith %}
+          <span class="profile-stat-label">Likes Given</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Projects Section -->
+<section style="padding:2.5rem 0 4rem;">
+  <div class="container">
+    <div class="section-header mb-4">
+      <h2 class="section-title">
+        <i class="bi bi-grid-3x3-gap me-2"></i>
+        {% if is_own_profile %}My Projects{% else %}{{ profile_user.username }}'s Projects{% endif %}
+      </h2>
+      {% if is_own_profile %}
+      <a href="{% url 'projects:create' %}" class="btn-upload" id="profile-upload-btn">
+        <i class="bi bi-plus-lg me-1"></i> New Project
+      </a>
+      {% endif %}
+    </div>
+
+    {% if projects %}
+    <div class="projects-list">
+      {% for project in projects %}
+      <article class="prow-card" data-project-id="{{ project.pk }}">
+        <!-- Left: Thumbnail -->
+        <a href="{{ project.get_absolute_url }}" class="prow-thumb-link" aria-label="View {{ project.title }}">
+          {% if project.thumbnail %}
+            <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" class="prow-thumb" loading="lazy" />
+          {% elif project.images.exists %}
+            <img src="{{ project.images.first.image.url }}" alt="{{ project.title }}" class="prow-thumb" loading="lazy" />
+          {% else %}
+            <div class="prow-thumb-placeholder">
+              <i class="bi bi-code-slash"></i>
+            </div>
+          {% endif %}
+        </a>
+
+        <!-- Middle: Info -->
+        <div class="prow-body">
+          <div class="prow-top-line">
+            <a href="{{ project.get_absolute_url }}" class="prow-title">{{ project.title }}</a>
+            <span class="prow-cat-pill">{{ project.get_category_display }}</span>
+          </div>
+          <p class="prow-desc">{{ project.description }}</p>
+          <div class="prow-bottom-line">
+            {% if project.tags.exists %}
+            <div class="prow-tags">
+              {% for tag in project.tags.all|slice:":4" %}
+              <span class="prow-tag">#{{ tag.name }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+            <span class="prow-time"><i class="bi bi-calendar me-1"></i>{{ project.created_at|date:"M d, Y" }}</span>
+          </div>
+        </div>
+
+        <!-- Right: Action & Stats -->
+        <div class="prow-upvote-box">
+          <div class="prow-vote-btn is-own" style="cursor:default;" title="{{ project.total_likes }} like{{ project.total_likes|pluralize }}">
+            <i class="bi bi-heart-fill vote-icon" style="color:var(--danger);"></i>
+            <span class="like-count">{{ project.total_likes }}</span>
+            <span class="vote-label">Likes</span>
+          </div>
+          {% if is_own_profile %}
+          <div class="d-flex gap-1 mt-1 justify-content-center">
+            <a href="{% url 'projects:edit' project.slug %}" class="btn-outline-accent" style="padding:0.25rem 0.5rem;font-size:0.75rem;" title="Edit project" id="edit-{{ project.slug }}">
+              <i class="bi bi-pencil"></i>
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-inbox empty-state-icon"></i>
+      <h3>No projects yet</h3>
+      {% if is_own_profile %}
+      <p>You haven't uploaded any projects. Share your work with the community!</p>
+      <a href="{% url 'projects:create' %}" class="btn-primary-cta" id="profile-first-upload-btn">
+        <i class="bi bi-plus-lg"></i> Upload Your First Project
+      </a>
+      {% else %}
+      <p>{{ profile_user.username }} hasn't uploaded any projects yet.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

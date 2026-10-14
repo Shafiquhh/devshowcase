@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account — DevShowcase{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="brand-icon">
+        <i class="bi bi-code-slash"></i>
+      </div>
+      <h1 class="auth-title">Join DevShowcase</h1>
+      <p class="auth-subtitle">Create an account to showcase your projects</p>
+    </div>
+
+    <form method="post" id="register-form" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger mb-3" role="alert">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="{{ form.first_name.id_for_label }}" class="form-label">First Name</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}
+            <div class="invalid-feedback d-block">{{ form.first_name.errors|join:', ' }}</div>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.last_name.id_for_label }}" class="form-label">Last Name</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}
+            <div class="invalid-feedback d-block">{{ form.last_name.errors|join:', ' }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="mb-3 mt-3">
+        <label for="{{ form.username.id_for_label }}" class="form-label">Username <span style="color:var(--danger);">*</span></label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <div class="invalid-feedback d-block">{{ form.username.errors|join:', ' }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ form.email.id_for_label }}" class="form-label">Email <span style="color:var(--danger);">*</span></label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div class="invalid-feedback d-block">{{ form.email.errors|join:', ' }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ form.password1.id_for_label }}" class="form-label">Password <span style="color:var(--danger);">*</span></label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}
+          <div class="invalid-feedback d-block">{{ form.password1.errors|join:', ' }}</div>
+        {% endif %}
+        <div class="form-text">At least 8 characters. Can't be entirely numeric.</div>
+      </div>
+
+      <div class="mb-4">
+        <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm Password <span style="color:var(--danger);">*</span></label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}
+          <div class="invalid-feedback d-block">{{ form.password2.errors|join:', ' }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn-submit w-100 justify-content-center" id="register-submit-btn">
+        <i class="bi bi-person-plus"></i> Create Account
+      </button>
+    </form>
+
+    <div class="auth-divider"><span>already have an account?</span></div>
+
+    <a href="{% url 'accounts:login' %}" class="btn-outline-accent w-100 justify-content-center" id="goto-login-btn">
+      <i class="bi bi-box-arrow-in-right"></i> Sign In
+    </a>
+  </div>
+</section>
+{% endblock %}

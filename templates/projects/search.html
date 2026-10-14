@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search Projects — DevShowcase{% endblock %}
+
+{% block content %}
+<!-- Search Hero -->
+<section class="search-hero">
+  <div class="container">
+    <h1 style="font-size:1.75rem;font-weight:800;margin-bottom:1rem;">
+      <i class="bi bi-compass me-2" style="color:var(--accent);"></i>Explore Projects
+    </h1>
+    <form method="get" action="{% url 'projects:search' %}" id="search-form">
+      <div class="row g-3 align-items-end">
+        <div class="col-lg-5">
+          <label for="search-input" class="form-label">Search</label>
+          {{ form.q }}
+        </div>
+        <div class="col-lg-3">
+          <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+          {{ form.category }}
+        </div>
+        <div class="col-lg-2">
+          <label for="{{ form.sort.id_for_label }}" class="form-label">Sort By</label>
+          {{ form.sort }}
+        </div>
+        <div class="col-lg-2">
+          <button type="submit" class="btn-submit w-100" style="padding:0.625rem;" id="search-submit-btn">
+            <i class="bi bi-search"></i> Search
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Results -->
+<section style="padding:2.5rem 0 4rem;">
+  <div class="container">
+    <!-- Results header -->
+    <div class="section-header mb-3">
+      <div>
+        {% if query %}
+        <h2 class="section-title" style="font-size:1.25rem;">
+          Results for "<em style="color:var(--accent);">{{ query }}</em>"
+          <span style="font-weight:400;font-size:0.9rem;color:var(--text-muted);"> — {{ result_count }} project{{ result_count|pluralize }}</span>
+        </h2>
+        {% else %}
+        <h2 class="section-title" style="font-size:1.25rem;">
+          All Projects
+          <span style="font-weight:400;font-size:0.9rem;color:var(--text-muted);"> — {{ result_count }} project{{ result_count|pluralize }}</span>
+        </h2>
+        {% endif %}
+        {% if category %}
+        <span class="meta-chip category-chip mt-1 d-inline-flex">
+          <i class="bi bi-tag"></i>
+          {% for val, label in categories %}{% if val == category %}{{ label }}{% endif %}{% endfor %}
+          <a href="{% url 'projects:search' %}?{% if query %}q={{ query }}&{% endif %}sort={{ sort }}" style="color:inherit;margin-left:4px;" aria-label="Remove category filter">×</a>
+        </span>
+        {% endif %}
+        {% if tag_filter %}
+        <span class="meta-chip mt-1 d-inline-flex" style="background:rgba(0,217,196,0.1);border-color:rgba(0,217,196,0.3);color:var(--secondary);">
+          <i class="bi bi-hash"></i> #{{ tag_filter }}
+          <a href="{% url 'projects:search' %}?{% if query %}q={{ query }}&{% endif %}sort={{ sort }}" style="color:inherit;margin-left:4px;" aria-label="Remove tag filter">×</a>
+        </span>
+        {% endif %}
+      </div>
+      {% if user.is_authenticated %}
+      <a href="{% url 'projects:create' %}" class="btn-upload" id="search-upload-btn">
+        <i class="bi bi-plus-lg me-1"></i> Upload Project
+      </a>
+      {% endif %}
+    </div>
+
+    <!-- Projects List (Horizontal Rows) -->
+    <div class="projects-list">
+      {% for project in projects %}
+        {% include 'projects/_project_card.html' with project=project liked_ids=liked_ids %}
+      {% empty %}
+      <div class="empty-state">
+        <i class="bi bi-search empty-state-icon"></i>
+        <h3>No projects found</h3>
+        <p>
+          {% if query %}
+          No results for "{{ query }}". Try different keywords or browse by category.
+          {% else %}
+          No projects match the selected filters.
+          {% endif %}
+        </p>
+        <a href="{% url 'projects:search' %}" class="btn-outline-accent" id="clear-search-btn">
+          <i class="bi bi-x-circle"></i> Clear Filters
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if projects.has_other_pages %}
+    <nav class="mt-4 d-flex justify-content-center" aria-label="Search results navigation">
+      <ul class="pagination">
+        {% if projects.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?q={{ query }}&category={{ category }}&sort={{ sort }}&page={{ projects.previous_page_number }}">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+        </li>
+        {% endif %}
+        {% for num in projects.paginator.page_range %}
+          {% if projects.number == num %}
+          <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+          {% elif num > projects.number|add:'-3' and num < projects.number|add:'3' %}
+          <li class="page-item">
+            <a class="page-link" href="?q={{ query }}&category={{ category }}&sort={{ sort }}&page={{ num }}">{{ num }}</a>
+          </li>
+          {% endif %}
+        {% endfor %}
+        {% if projects.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?q={{ query }}&category={{ category }}&sort={{ sort }}&page={{ projects.next_page_number }}">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

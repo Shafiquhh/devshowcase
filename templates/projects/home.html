@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}DevShowcase — Discover Amazing Developer Projects{% endblock %}
+
+{% block content %}
+{% if not user.is_authenticated %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hero-badge">
+          <i class="bi bi-stars"></i>
+          <span>The Developer Showcase Platform</span>
+          <i class="bi bi-chevron-right ms-1" style="font-size:0.7rem;opacity:0.6;"></i>
+        </div>
+        <h1 class="hero-title">
+          Where developers<br/>
+          <span class="gradient-text">showcase their craft.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Publish your projects, discover what top engineers are building, and compete for community visibility. The best work rises to the top.
+        </p>
+        <div class="hero-cta-group">
+          <a href="{% url 'accounts:register' %}" class="btn-primary-cta" id="hero-join-btn">
+            <i class="bi bi-rocket-takeoff"></i> Get Started Free
+          </a>
+          <a href="{% url 'projects:search' %}" class="btn-secondary-cta" id="hero-explore-btn">
+            <i class="bi bi-compass"></i> Explore Projects
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-number">{{ total_projects }}</span>
+            <span class="hero-stat-label">Projects</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-number">{{ total_users }}</span>
+            <span class="hero-stat-label">Developers</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-number">100%</span>
+            <span class="hero-stat-label">Community</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-block">
+        <div class="hero-window-preview" aria-hidden="true">
+          <div class="hero-window-header">
+            <span class="window-dot red"></span>
+            <span class="window-dot yellow"></span>
+            <span class="window-dot green"></span>
+            <span style="font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-left:auto;font-family:var(--font-mono);">devshowcase.app</span>
+          </div>
+
+          <!-- Featured Preview Card Inside Window -->
+          <div style="background:#ffffff;border:1px solid var(--border);border-radius:10px;padding:1.15rem;box-shadow:var(--shadow-xs);margin-bottom:0.75rem;display:flex;align-items:center;gap:1rem;">
+            <div style="width:36px;height:36px;border-radius:6px;background:var(--warning-subtle);border:1px solid #fde68a;display:flex;align-items:center;justify-content:center;color:#b45309;font-weight:700;font-size:0.85rem;flex-shrink:0;">
+              <i class="bi bi-trophy-fill" style="font-size:0.8rem;"></i>
+            </div>
+            <div style="width:68px;height:52px;border-radius:8px;background:linear-gradient(135deg,#5e6ad2,#4338ca);display:flex;align-items:center;justify-content:center;color:white;font-size:1.3rem;flex-shrink:0;">
+              <i class="bi bi-cpu"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+                <span style="font-weight:600;font-size:0.95rem;color:var(--text-primary);">Pulse Analytics</span>
+                <span style="background:var(--accent-subtle);color:var(--accent);font-size:0.68rem;padding:1px 6px;border-radius:4px;font-weight:600;">AI / ML</span>
+              </div>
+              <p style="font-size:0.78rem;color:var(--text-secondary);margin:0;line-height:1.4;">Real-time AI telemetry & predictive anomaly detection pipeline.</p>
+            </div>
+            <div style="background:linear-gradient(135deg,#5e6ad2,#4338ca);color:white;padding:0.45rem 0.75rem;border-radius:8px;text-align:center;box-shadow:0 3px 10px rgba(94,106,210,0.3);flex-shrink:0;">
+              <i class="bi bi-caret-up-fill" style="font-size:0.9rem;display:block;line-height:1;"></i>
+              <span style="font-size:0.85rem;font-weight:700;font-family:var(--font-mono);">342</span>
+            </div>
+          </div>
+
+          <!-- Secondary Preview Card -->
+          <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;padding:1rem;display:flex;align-items:center;gap:1rem;opacity:0.9;">
+            <div style="width:36px;height:36px;border-radius:6px;background:#ffffff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-weight:700;font-size:0.85rem;flex-shrink:0;font-family:var(--font-mono);">
+              #2
+            </div>
+            <div style="width:68px;height:52px;border-radius:8px;background:linear-gradient(135deg,#0ea5e9,#0284c7);display:flex;align-items:center;justify-content:center;color:white;font-size:1.3rem;flex-shrink:0;">
+              <i class="bi bi-layers"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+                <span style="font-weight:600;font-size:0.95rem;color:var(--text-primary);">VectorSync Cloud</span>
+                <span style="background:var(--bg-tertiary);color:var(--text-secondary);font-size:0.68rem;padding:1px 6px;border-radius:4px;font-weight:600;">DEVTOOLS</span>
+              </div>
+              <p style="font-size:0.78rem;color:var(--text-secondary);margin:0;line-height:1.4;">High-throughput vector embeddings synchronizer for distributed LLMs.</p>
+            </div>
+            <div style="background:#ffffff;border:1px solid var(--border);color:var(--text-primary);padding:0.45rem 0.75rem;border-radius:8px;text-align:center;box-shadow:var(--shadow-xs);flex-shrink:0;">
+              <i class="bi bi-caret-up-fill" style="font-size:0.9rem;display:block;line-height:1;color:var(--text-muted);"></i>
+              <span style="font-size:0.85rem;font-weight:700;font-family:var(--font-mono);">218</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Leaderboard Section -->
+<section class="leaderboard-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">
+          {% if tab == 'today' %}<i class="bi bi-fire text-warning me-2"></i>Today's Top Projects
+          {% elif tab == 'week' %}<i class="bi bi-calendar-week text-info me-2"></i>This Week's Best
+          {% elif tab == 'all_time' %}<i class="bi bi-trophy text-warning me-2"></i>All Time Greatest
+          {% else %}<i class="bi bi-clock text-accent me-2"></i>Newest Projects
+          {% endif %}
+        </h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">
+          {% if tab == 'today' %}Ranked by likes received today
+          {% elif tab == 'week' %}Ranked by likes this week (Mon–Sun)
+          {% elif tab == 'all_time' %}Ranked by total likes ever
+          {% else %}Most recently uploaded
+          {% endif %}
+        </p>
+      </div>
+      <div class="leaderboard-tabs" role="tablist">
+        <a href="?tab=today" class="tab-btn {% if tab == 'today' %}active{% endif %}" id="tab-today" role="tab">
+          <i class="bi bi-fire"></i> Today
+        </a>
+        <a href="?tab=week" class="tab-btn {% if tab == 'week' %}active{% endif %}" id="tab-week" role="tab">
+          <i class="bi bi-calendar-week"></i> This Week
+        </a>
+        <a href="?tab=all_time" class="tab-btn {% if tab == 'all_time' %}active{% endif %}" id="tab-alltime" role="tab">
+          <i class="bi bi-trophy"></i> All Time
+        </a>
+        <a href="?tab=newest" class="tab-btn {% if tab == 'newest' %}active{% endif %}" id="tab-newest" role="tab">
+          <i class="bi bi-clock"></i> Newest
+        </a>
+      </div>
+    </div>
+
+    <!-- Projects List (Horizontal Rows) -->
+    <div class="projects-list">
+      {% for project in projects %}
+      {% include 'projects/_project_card.html' with project=project rank=forloop.counter liked_ids=liked_ids tab=tab %}
+      {% empty %}
+      <div class="empty-state">
+        <i class="bi bi-inbox empty-state-icon"></i>
+        <h3>No projects yet</h3>
+        {% if tab == 'today' %}
+        <p>No projects have received likes today. Be the first to upload something great!</p>
+        {% elif tab == 'week' %}
+        <p>No projects have received likes this week yet.</p>
+        {% elif tab == 'all_time' %}
+        <p>No projects with likes yet. Start exploring and give some love!</p>
+        {% else %}
+        <p>No projects have been uploaded yet. Be the first!</p>
+        {% endif %}
+        {% if user.is_authenticated %}
+        <a href="{% url 'projects:create' %}" class="btn-primary-cta" id="empty-upload-btn">
+          <i class="bi bi-plus-lg"></i> Upload Your First Project
+        </a>
+        {% else %}
+        <a href="{% url 'accounts:register' %}" class="btn-primary-cta" id="empty-register-btn">
+          <i class="bi bi-person-plus"></i> Join & Upload
+        </a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if projects.has_other_pages %}
+    <nav class="mt-4 d-flex justify-content-center" aria-label="Page navigation">
+      <ul class="pagination">
+        {% if projects.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?tab={{ tab }}&page={{ projects.previous_page_number }}" aria-label="Previous">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+          <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+        </li>
+        {% endif %}
+
+        {% for num in projects.paginator.page_range %}
+          {% if projects.number == num %}
+          <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+          {% elif num > projects.number|add:'-3' and num < projects.number|add:'3' %}
+          <li class="page-item">
+            <a class="page-link" href="?tab={{ tab }}&page={{ num }}">{{ num }}</a>
+          </li>
+          {% endif %}
+        {% endfor %}
+
+        {% if projects.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?tab={{ tab }}&page={{ projects.next_page_number }}" aria-label="Next">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+          <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Category Browse -->
+<section style="padding: 2rem 0 4rem; border-top: 1px solid var(--border);">
+  <div class="container">
+    <h3 class="section-title mb-4"><i class="bi bi-grid-3x3-gap me-2"></i>Browse by Category</h3>
+    <div class="row g-3">
+      {% for val, label in categories %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url 'projects:search' %}?category={{ val }}" class="category-card d-flex align-items-center gap-3 p-3" style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text-secondary);text-decoration:none;transition:var(--transition);"
+           onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text-primary)'"
+           onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-secondary)'">
+          <i class="bi 
+            {% if val == 'web' %}bi-globe
+            {% elif val == 'mobile' %}bi-phone
+            {% elif val == 'ml' %}bi-brain
+            {% elif val == 'data' %}bi-bar-chart
+            {% elif val == 'game' %}bi-controller
+            {% elif val == 'devtools' %}bi-wrench
+            {% elif val == 'api' %}bi-hdd-stack
+            {% elif val == 'ui' %}bi-palette
+            {% elif val == 'security' %}bi-shield-lock
+            {% elif val == 'blockchain' %}bi-link-45deg
+            {% elif val == 'iot' %}bi-cpu
+            {% elif val == 'open_source' %}bi-github
+            {% else %}bi-folder
+            {% endif %}
+          " style="font-size:1.25rem;color:var(--accent);"></i>
+          <span style="font-weight:600;font-size:0.875rem;">{{ label }}</span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
