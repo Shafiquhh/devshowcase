@@ -297,4 +297,4 @@ docker compose exec web python manage.py seed_data
 
 ## Admin
 
-Access Django admin at /admin/ with superuser credentials.
+
