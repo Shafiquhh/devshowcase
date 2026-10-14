@@ -52,6 +52,27 @@ function initLikeButtons() {
         countEl.textContent = wasLiked ? Math.max(0, prevCount - 1) : prevCount + 1;
       }
 
+      // Trigger tactile pop and sparkle animation on upvote
+      if (!wasLiked) {
+        btn.classList.remove('vote-pop');
+        void btn.offsetWidth; // force reflow
+        btn.classList.add('vote-pop');
+
+        if (icon) {
+          icon.classList.remove('arrow-jump');
+          void icon.offsetWidth;
+          icon.classList.add('arrow-jump');
+        }
+
+        if (countEl) {
+          countEl.classList.remove('count-bounce');
+          void countEl.offsetWidth;
+          countEl.classList.add('count-bounce');
+        }
+
+        createUpvoteSparkles(btn);
+      }
+
       try {
         const response = await fetch(url, {
           method: 'POST',
@@ -86,6 +107,36 @@ function initLikeButtons() {
       }
     });
   });
+}
+
+// ---- Upvote Sparkles Micro-Animation ----
+function createUpvoteSparkles(button) {
+  const rect = button.getBoundingClientRect();
+  const particleCount = 8;
+  const colors = ['#5e6ad2', '#707ce6', '#38bdf8', '#f59e0b', '#10b981', '#ec4899'];
+
+  for (let i = 0; i < particleCount; i++) {
+    const p = document.createElement('span');
+    p.className = 'upvote-particle';
+
+    const angle = (i / particleCount) * 2 * Math.PI + (Math.random() * 0.4 - 0.2);
+    const distance = 26 + Math.random() * 20;
+    const destX = Math.cos(angle) * distance;
+    const destY = Math.sin(angle) * distance - 8;
+
+    p.style.setProperty('--dest-x', `${destX}px`);
+    p.style.setProperty('--dest-y', `${destY}px`);
+    p.style.backgroundColor = colors[i % colors.length];
+
+    const size = 5 + Math.random() * 3;
+    p.style.width = `${size}px`;
+    p.style.height = `${size}px`;
+    p.style.left = `${rect.left + rect.width / 2 + window.scrollX}px`;
+    p.style.top = `${rect.top + rect.height / 2 + window.scrollY}px`;
+
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 700);
+  }
 }
 
 // ---- Toast Notifications ----

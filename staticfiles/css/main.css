@@ -1907,6 +1907,68 @@ textarea.form-control {
   100% { transform: scale(1); }
 }
 
+/* ---- Upvote Pop Micro-Animations ---- */
+.prow-vote-btn.vote-pop,
+.detail-like-btn.vote-pop {
+  animation: buttonElasticPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.35) !important;
+}
+
+@keyframes buttonElasticPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.16); }
+  65% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+
+/* Arrow leap / jump */
+.vote-icon.arrow-jump,
+.like-icon.arrow-jump {
+  animation: arrowJump 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.4) !important;
+}
+
+@keyframes arrowJump {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-5px) scale(1.35); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Count bounce */
+.like-count.count-bounce,
+.like-count-display.count-bounce {
+  animation: countBounce 0.35s ease !important;
+}
+
+@keyframes countBounce {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.28); color: var(--accent); }
+  100% { transform: scale(1); }
+}
+
+/* Confetti Sparkles Burst */
+.upvote-particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%, -50%) scale(1);
+  animation: particleFly 0.65s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  box-shadow: 0 0 6px currentColor;
+}
+
+@keyframes particleFly {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dest-x)), calc(-50% + var(--dest-y))) scale(0);
+    opacity: 0;
+  }
+}
+
 /* ---- Modals ---- */
 .modal-content {
   background: #ffffff;
