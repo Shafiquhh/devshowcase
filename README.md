@@ -296,5 +296,5 @@ docker compose exec web python manage.py seed_data
 ---
 
 ## Admin
-
+alala
 
