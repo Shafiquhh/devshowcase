@@ -84,6 +84,13 @@
                   <i class="bi bi-gear me-2"></i>Settings
                 </a>
               </li>
+              {% if user.is_staff %}
+              <li>
+                <a class="dropdown-item" href="/admin/" target="_blank">
+                  <i class="bi bi-shield-lock me-2 text-accent"></i>Admin Panel
+                </a>
+              </li>
+              {% endif %}
               <li><hr class="dropdown-divider" /></li>
               <li>
                 <form method="post" action="{% url 'accounts:logout' %}" class="d-inline" id="logout-form">
