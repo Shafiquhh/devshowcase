@@ -48,6 +48,10 @@ function initLikeButtons() {
 
       // Optimistic visual update by exactly 1
       btn.classList.toggle('liked', !wasLiked);
+      const voteLabel = btn.querySelector('.vote-label');
+      if (voteLabel) {
+        voteLabel.textContent = !wasLiked ? 'Boosted' : 'Boost';
+      }
       if (countEl) {
         countEl.textContent = wasLiked ? Math.max(0, prevCount - 1) : prevCount + 1;
       }
@@ -96,10 +100,16 @@ function initLikeButtons() {
             countEl.textContent = data.like_count;
           }
           btn.classList.toggle('liked', Boolean(data.liked));
+          if (voteLabel) {
+            voteLabel.textContent = Boolean(data.liked) ? 'Boosted' : 'Boost';
+          }
         }
       } catch (err) {
         // Network error — revert
         btn.classList.toggle('liked', wasLiked);
+        if (voteLabel) {
+          voteLabel.textContent = wasLiked ? 'Boosted' : 'Boost';
+        }
         if (countEl) countEl.textContent = prevCount;
         showToast('Network error. Please try again.', 'error');
       } finally {
@@ -419,6 +429,33 @@ function initNavbarScroll() {
   }, { passive: true });
 }
 
+// ---- Daily Sprint Countdown Timer ----
+function initDailySprintTimer() {
+  const timerEl = document.getElementById('daily-sprint-timer');
+  if (!timerEl) return;
+
+  function updateTimer() {
+    const now = new Date();
+    // Midnight UTC
+    const nextMidnightUTC = new Date(Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate() + 1,
+      0, 0, 0, 0
+    ));
+    const diff = Math.max(0, nextMidnightUTC - now);
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    const pad = (n) => String(n).padStart(2, '0');
+    timerEl.textContent = `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+  }
+
+  updateTimer();
+  setInterval(updateTimer, 1000);
+}
+
 // ---- Init ----
 document.addEventListener('DOMContentLoaded', () => {
   initLikeButtons();
@@ -431,4 +468,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initDeleteConfirm();
   initScrollReveal();
   initNavbarScroll();
+  initDailySprintTimer();
 });

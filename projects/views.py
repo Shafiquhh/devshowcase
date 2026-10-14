@@ -52,7 +52,7 @@ def home(request):
         projects = base_qs.annotate(
             tab_likes=Count('likes', filter=Q(likes__created_at__date=today)),
             total_count=Count('likes'),
-        ).filter(tab_likes__gt=0).order_by('-tab_likes', '-total_count', '-created_at')
+        ).order_by('-tab_likes', '-total_count', '-created_at')
     elif tab == 'week':
         now = timezone.now()
         week_start = now - timezone.timedelta(days=now.weekday())
@@ -60,12 +60,12 @@ def home(request):
         projects = base_qs.annotate(
             tab_likes=Count('likes', filter=Q(likes__created_at__gte=week_start)),
             total_count=Count('likes'),
-        ).filter(tab_likes__gt=0).order_by('-tab_likes', '-total_count', '-created_at')
+        ).order_by('-tab_likes', '-total_count', '-created_at')
     elif tab == 'all_time':
         projects = base_qs.annotate(
             tab_likes=Count('likes'),
             total_count=Count('likes'),
-        ).filter(tab_likes__gt=0).order_by('-tab_likes', '-created_at')
+        ).order_by('-total_count', '-created_at')
     else:  # newest
         projects = base_qs.annotate(
             tab_likes=Count('likes'),

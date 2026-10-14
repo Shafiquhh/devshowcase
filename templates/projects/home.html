@@ -1,47 +1,47 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}DevShowcase — Discover Amazing Developer Projects{% endblock %}
+{% block title %}DevShowcase — The Developer Arena | Compete for #1{% endblock %}
 
 {% block content %}
 {% if not user.is_authenticated %}
-<!-- Hero Section -->
+<!-- Hero Section (Competitive Arena) -->
 <section class="hero-section">
   <div class="container">
     <div class="row align-items-center g-5">
       <div class="col-lg-6">
         <div class="hero-badge">
-          <i class="bi bi-stars"></i>
-          <span>The Developer Showcase Platform</span>
-          <i class="bi bi-chevron-right ms-1" style="font-size:0.7rem;opacity:0.6;"></i>
+          <span class="pulse-beacon-dot"></span>
+          <span>The Live Developer Arena</span>
+          <i class="bi bi-trophy-fill text-warning ms-1" style="font-size:0.75rem;"></i>
         </div>
         <h1 class="hero-title">
-          Where developers<br/>
-          <span class="gradient-text">showcase their craft.</span>
+          Ship your craft.<br/>
+          <span class="gradient-text">Climb to the #1 spot.</span>
         </h1>
         <p class="hero-subtitle">
-          Publish your projects, discover what top engineers are building, and compete for community visibility. The best work rises to the top.
+          The public arena where top developers battle for the podium. Showcase your builds, rally votes from engineers worldwide, and cement your legacy on the daily and all-time leaderboard.
         </p>
         <div class="hero-cta-group">
           <a href="{% url 'accounts:register' %}" class="btn-primary-cta" id="hero-join-btn">
-            <i class="bi bi-rocket-takeoff"></i> Get Started Free
+            <i class="bi bi-lightning-charge-fill"></i> Enter the Arena Free
           </a>
-          <a href="{% url 'projects:search' %}" class="btn-secondary-cta" id="hero-explore-btn">
-            <i class="bi bi-compass"></i> Explore Projects
+          <a href="#leaderboard-arena" class="btn-secondary-cta" id="hero-explore-btn">
+            <i class="bi bi-trophy"></i> View the Leaderboard
           </a>
         </div>
         <div class="hero-stats">
           <div class="hero-stat">
             <span class="hero-stat-number">{{ total_projects }}</span>
-            <span class="hero-stat-label">Projects</span>
+            <span class="hero-stat-label">Competing Builds</span>
           </div>
           <div class="hero-stat">
             <span class="hero-stat-number">{{ total_users }}</span>
-            <span class="hero-stat-label">Developers</span>
+            <span class="hero-stat-label">Active Builders</span>
           </div>
           <div class="hero-stat">
-            <span class="hero-stat-number">100%</span>
-            <span class="hero-stat-label">Community</span>
+            <span class="hero-stat-number">#1</span>
+            <span class="hero-stat-label">Daily Champion</span>
           </div>
         </div>
       </div>
@@ -51,34 +51,39 @@
             <span class="window-dot red"></span>
             <span class="window-dot yellow"></span>
             <span class="window-dot green"></span>
-            <span style="font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-left:auto;font-family:var(--font-mono);">devshowcase.app</span>
+            <span style="font-size:0.75rem;font-weight:700;color:var(--text-muted);margin-left:auto;font-family:var(--font-mono);">
+              <i class="bi bi-broadcast text-danger me-1"></i> LIVE ARENA STANDINGS
+            </span>
           </div>
 
-          <!-- Featured Preview Card Inside Window -->
-          <div style="background:#ffffff;border:1px solid var(--border);border-radius:10px;padding:1.15rem;box-shadow:var(--shadow-xs);margin-bottom:0.75rem;display:flex;align-items:center;gap:1rem;">
-            <div style="width:36px;height:36px;border-radius:6px;background:var(--warning-subtle);border:1px solid #fde68a;display:flex;align-items:center;justify-content:center;color:#b45309;font-weight:700;font-size:0.85rem;flex-shrink:0;">
-              <i class="bi bi-trophy-fill" style="font-size:0.8rem;"></i>
+          <!-- Featured Preview Card #1 Champion Inside Window -->
+          <div style="background:#ffffff;border:2px solid #f59e0b;border-radius:12px;padding:1.15rem;box-shadow:0 6px 20px -3px rgba(245,158,11,0.25);margin-bottom:0.75rem;display:flex;align-items:center;gap:1rem;position:relative;">
+            <div style="position:absolute;top:-10px;left:18px;background:linear-gradient(135deg,#f59e0b,#d97706);color:white;font-size:0.65rem;font-weight:800;padding:2px 8px;border-radius:4px;letter-spacing:0.05em;box-shadow:0 2px 6px rgba(217,119,6,0.3);">
+              <i class="bi bi-trophy-fill me-1"></i> #1 DAILY LEADER
+            </div>
+            <div style="width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#fef3c7,#fde68a);border:1.5px solid #f59e0b;display:flex;align-items:center;justify-content:center;color:#b45309;font-weight:800;font-size:0.95rem;flex-shrink:0;">
+              1
             </div>
             <div style="width:68px;height:52px;border-radius:8px;background:linear-gradient(135deg,#5e6ad2,#4338ca);display:flex;align-items:center;justify-content:center;color:white;font-size:1.3rem;flex-shrink:0;">
               <i class="bi bi-cpu"></i>
             </div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
-                <span style="font-weight:600;font-size:0.95rem;color:var(--text-primary);">Pulse Analytics</span>
-                <span style="background:var(--accent-subtle);color:var(--accent);font-size:0.68rem;padding:1px 6px;border-radius:4px;font-weight:600;">AI / ML</span>
+                <span style="font-weight:700;font-size:0.95rem;color:var(--text-primary);">Pulse Analytics</span>
+                <span style="background:var(--accent-subtle);color:var(--accent);font-size:0.68rem;padding:1px 6px;border-radius:4px;font-weight:700;">AI / ML</span>
               </div>
               <p style="font-size:0.78rem;color:var(--text-secondary);margin:0;line-height:1.4;">Real-time AI telemetry & predictive anomaly detection pipeline.</p>
             </div>
-            <div style="background:linear-gradient(135deg,#5e6ad2,#4338ca);color:white;padding:0.45rem 0.75rem;border-radius:8px;text-align:center;box-shadow:0 3px 10px rgba(94,106,210,0.3);flex-shrink:0;">
+            <div style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white;padding:0.45rem 0.8rem;border-radius:8px;text-align:center;box-shadow:0 4px 12px rgba(245,158,11,0.35);flex-shrink:0;">
               <i class="bi bi-caret-up-fill" style="font-size:0.9rem;display:block;line-height:1;"></i>
-              <span style="font-size:0.85rem;font-weight:700;font-family:var(--font-mono);">342</span>
+              <span style="font-size:0.9rem;font-weight:800;font-family:var(--font-mono);">342</span>
             </div>
           </div>
 
-          <!-- Secondary Preview Card -->
-          <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;padding:1rem;display:flex;align-items:center;gap:1rem;opacity:0.9;">
-            <div style="width:36px;height:36px;border-radius:6px;background:#ffffff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-weight:700;font-size:0.85rem;flex-shrink:0;font-family:var(--font-mono);">
-              #2
+          <!-- Secondary Preview Card #2 Contender -->
+          <div style="background:var(--bg-secondary);border:1px solid #cbd5e1;border-radius:12px;padding:1rem;display:flex;align-items:center;gap:1rem;opacity:0.95;">
+            <div style="width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#f1f5f9,#e2e8f0);border:1px solid #94a3b8;display:flex;align-items:center;justify-content:center;color:#475569;font-weight:800;font-size:0.95rem;flex-shrink:0;font-family:var(--font-mono);">
+              2
             </div>
             <div style="width:68px;height:52px;border-radius:8px;background:linear-gradient(135deg,#0ea5e9,#0284c7);display:flex;align-items:center;justify-content:center;color:white;font-size:1.3rem;flex-shrink:0;">
               <i class="bi bi-layers"></i>
@@ -102,66 +107,85 @@
 </section>
 {% endif %}
 
-<!-- Leaderboard Section -->
-<section class="leaderboard-section">
+<!-- Leaderboard Arena Section -->
+<section class="leaderboard-section" id="leaderboard-arena">
   <div class="container">
+    <!-- Live Arena Sprint Status Banner -->
+    <div class="arena-sprint-bar mb-4">
+      <div class="sprint-status-left">
+        <div class="pulse-beacon">
+          <span class="pulse-beacon-dot"></span>
+          <span class="pulse-beacon-ring"></span>
+        </div>
+        <div class="sprint-info">
+          <span class="sprint-tag"><i class="bi bi-lightning-charge-fill text-warning"></i> LIVE ARENA SPRINT</span>
+          <h3 class="sprint-title">Compete for Today's #1 Daily Champion</h3>
+        </div>
+      </div>
+      <div class="sprint-timer-card">
+        <span class="timer-desc"><i class="bi bi-clock-history"></i> Today's Race Resets In</span>
+        <span class="timer-digits" id="daily-sprint-timer">--h --m --s</span>
+      </div>
+    </div>
+
+    <!-- Section Header & Tabs -->
     <div class="section-header">
       <div>
         <h2 class="section-title">
-          {% if tab == 'today' %}<i class="bi bi-fire text-warning me-2"></i>Today's Top Projects
-          {% elif tab == 'week' %}<i class="bi bi-calendar-week text-info me-2"></i>This Week's Best
-          {% elif tab == 'all_time' %}<i class="bi bi-trophy text-warning me-2"></i>All Time Greatest
-          {% else %}<i class="bi bi-clock text-accent me-2"></i>Newest Projects
+          {% if tab == 'today' %}<i class="bi bi-fire text-warning me-2"></i>Today's Sprint Leaderboard
+          {% elif tab == 'week' %}<i class="bi bi-lightning-charge-fill text-primary me-2"></i>Weekly Championship
+          {% elif tab == 'all_time' %}<i class="bi bi-trophy-fill text-warning me-2"></i>Hall of Fame (All Time)
+          {% else %}<i class="bi bi-rocket-takeoff-fill text-accent me-2"></i>New Challengers
           {% endif %}
         </h2>
         <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">
-          {% if tab == 'today' %}Ranked by likes received today
-          {% elif tab == 'week' %}Ranked by likes this week (Mon–Sun)
-          {% elif tab == 'all_time' %}Ranked by total likes ever
-          {% else %}Most recently uploaded
+          {% if tab == 'today' %}Ranked live by today's upvotes — upvote your favorites to propel them to #1!
+          {% elif tab == 'week' %}This week's most fierce contenders (Mon–Sun)
+          {% elif tab == 'all_time' %}The highest upvoted legendary developer projects of all time
+          {% else %}Brand new creations entering the arena — be the first to discover and upvote them
           {% endif %}
         </p>
       </div>
       <div class="leaderboard-tabs" role="tablist">
         <a href="?tab=today" class="tab-btn {% if tab == 'today' %}active{% endif %}" id="tab-today" role="tab">
-          <i class="bi bi-fire"></i> Today
+          <i class="bi bi-fire"></i> Today's Sprint
         </a>
         <a href="?tab=week" class="tab-btn {% if tab == 'week' %}active{% endif %}" id="tab-week" role="tab">
-          <i class="bi bi-calendar-week"></i> This Week
+          <i class="bi bi-lightning-charge"></i> Weekly Cup
         </a>
         <a href="?tab=all_time" class="tab-btn {% if tab == 'all_time' %}active{% endif %}" id="tab-alltime" role="tab">
-          <i class="bi bi-trophy"></i> All Time
+          <i class="bi bi-trophy"></i> Hall of Fame
         </a>
         <a href="?tab=newest" class="tab-btn {% if tab == 'newest' %}active{% endif %}" id="tab-newest" role="tab">
-          <i class="bi bi-clock"></i> Newest
+          <i class="bi bi-rocket"></i> New Challengers
         </a>
       </div>
     </div>
 
-    <!-- Projects List (Horizontal Rows) -->
+    <!-- Projects List (Horizontal Rows with Podium Styling) -->
     <div class="projects-list">
       {% for project in projects %}
       {% include 'projects/_project_card.html' with project=project rank=forloop.counter liked_ids=liked_ids tab=tab %}
       {% empty %}
       <div class="empty-state">
-        <i class="bi bi-inbox empty-state-icon"></i>
-        <h3>No projects yet</h3>
+        <i class="bi bi-trophy empty-state-icon text-warning"></i>
+        <h3>The Arena is Open</h3>
         {% if tab == 'today' %}
-        <p>No projects have received likes today. Be the first to upload something great!</p>
+        <p>No project has claimed today's #1 spot yet. Upload your project and take the lead!</p>
         {% elif tab == 'week' %}
-        <p>No projects have received likes this week yet.</p>
+        <p>No projects have received votes this week yet. Be the first to enter the championship!</p>
         {% elif tab == 'all_time' %}
-        <p>No projects with likes yet. Start exploring and give some love!</p>
+        <p>No projects in the Hall of Fame yet. Upload your work to claim the podium!</p>
         {% else %}
-        <p>No projects have been uploaded yet. Be the first!</p>
+        <p>No projects have entered the arena yet. Be the first builder to upload!</p>
         {% endif %}
         {% if user.is_authenticated %}
         <a href="{% url 'projects:create' %}" class="btn-primary-cta" id="empty-upload-btn">
-          <i class="bi bi-plus-lg"></i> Upload Your First Project
+          <i class="bi bi-plus-lg"></i> Upload & Claim #1 Spot
         </a>
         {% else %}
         <a href="{% url 'accounts:register' %}" class="btn-primary-cta" id="empty-register-btn">
-          <i class="bi bi-person-plus"></i> Join & Upload
+          <i class="bi bi-lightning-charge-fill"></i> Join & Enter Arena
         </a>
         {% endif %}
       </div>
@@ -214,7 +238,7 @@
 <!-- Category Browse -->
 <section style="padding: 2rem 0 4rem; border-top: 1px solid var(--border);">
   <div class="container">
-    <h3 class="section-title mb-4"><i class="bi bi-grid-3x3-gap me-2"></i>Browse by Category</h3>
+    <h3 class="section-title mb-4"><i class="bi bi-grid-3x3-gap me-2"></i>Browse Arena by Category</h3>
     <div class="row g-3">
       {% for val, label in categories %}
       <div class="col-6 col-md-4 col-lg-3">

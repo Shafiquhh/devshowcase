@@ -2003,6 +2003,220 @@ textarea.form-control {
 .bg-card { background: var(--bg-card) !important; }
 .border-custom { border-color: var(--border) !important; }
 
+/* ---- Competitive Arena & Sprint Bar ---- */
+.arena-sprint-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: linear-gradient(135deg, rgba(94, 106, 210, 0.05) 0%, rgba(245, 158, 11, 0.08) 100%) !important;
+  border: 1px solid rgba(245, 158, 11, 0.28) !important;
+  border-radius: var(--radius-lg) !important;
+  padding: 0.95rem 1.35rem !important;
+  margin-bottom: 1.5rem !important;
+  box-shadow: 0 4px 14px -2px rgba(245, 158, 11, 0.08), var(--shadow-xs) !important;
+  gap: 1rem !important;
+}
+
+.sprint-status-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.95rem !important;
+}
+
+.pulse-beacon {
+  position: relative !important;
+  width: 14px !important;
+  height: 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.pulse-beacon-dot {
+  width: 9px !important;
+  height: 9px !important;
+  background: #ef4444 !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.8) !important;
+  display: inline-block !important;
+}
+
+.pulse-beacon-ring {
+  position: absolute !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50% !important;
+  background: rgba(239, 68, 68, 0.45) !important;
+  animation: beaconPulse 1.6s ease-out infinite !important;
+}
+
+@keyframes beaconPulse {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+.sprint-info {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+.sprint-tag {
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.07em !important;
+  color: #b45309 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.25rem !important;
+}
+
+.sprint-title {
+  font-size: 0.98rem !important;
+  font-weight: 700 !important;
+  color: var(--text-primary) !important;
+  margin: 0 !important;
+  letter-spacing: -0.015em !important;
+}
+
+.sprint-timer-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 3px !important;
+  flex-shrink: 0 !important;
+}
+
+.timer-desc {
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  color: var(--text-muted) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+.timer-digits {
+  font-family: var(--font-mono) !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(245, 158, 11, 0.4) !important;
+  padding: 0.2rem 0.7rem !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* ---- Podium Project Cards ---- */
+/* Rank 1: Gold Daily Champion */
+.prow-card.podium-1 {
+  border-color: #f59e0b !important;
+  background: linear-gradient(90deg, rgba(254, 243, 199, 0.22) 0%, #ffffff 35%) !important;
+  box-shadow: 0 4px 18px -2px rgba(245, 158, 11, 0.22), var(--shadow-xs) !important;
+}
+
+.prow-card.podium-1::before {
+  opacity: 1 !important;
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%) !important;
+  width: 4px !important;
+}
+
+.prow-rank-box.rank-1 {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+  border: 1.5px solid #f59e0b !important;
+  color: #92400e !important;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3) !important;
+}
+
+.prow-rank-box.rank-1 .rank-trophy {
+  color: #d97706 !important;
+  font-size: 0.85rem !important;
+}
+
+/* Rank 2: Silver Contender */
+.prow-card.podium-2 {
+  border-color: #cbd5e1 !important;
+  background: linear-gradient(90deg, rgba(241, 245, 249, 0.45) 0%, #ffffff 35%) !important;
+  box-shadow: 0 3px 14px -2px rgba(100, 116, 139, 0.14), var(--shadow-xs) !important;
+}
+
+.prow-card.podium-2::before {
+  opacity: 1 !important;
+  background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%) !important;
+  width: 3.5px !important;
+}
+
+.prow-rank-box.rank-2 {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important;
+  border: 1.5px solid #94a3b8 !important;
+  color: #334155 !important;
+  box-shadow: 0 2px 6px rgba(100, 116, 139, 0.18) !important;
+}
+
+.rank-silver {
+  color: #64748b !important;
+}
+
+/* Rank 3: Bronze Podium */
+.prow-card.podium-3 {
+  border-color: #fed7aa !important;
+  background: linear-gradient(90deg, rgba(255, 237, 213, 0.32) 0%, #ffffff 35%) !important;
+  box-shadow: 0 3px 14px -2px rgba(194, 65, 12, 0.14), var(--shadow-xs) !important;
+}
+
+.prow-card.podium-3::before {
+  opacity: 1 !important;
+  background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%) !important;
+  width: 3.5px !important;
+}
+
+.prow-rank-box.rank-3 {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important;
+  border: 1.5px solid #fb923c !important;
+  color: #9a3412 !important;
+  box-shadow: 0 2px 6px rgba(234, 88, 12, 0.18) !important;
+}
+
+.rank-bronze {
+  color: #c2410c !important;
+}
+
+/* Podium Floating Badges */
+.podium-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  font-size: 0.66rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  padding: 0.12rem 0.55rem !important;
+  border-radius: var(--radius-xs) !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+
+.rank-1-badge {
+  background: linear-gradient(135deg, #fef3c7, #fde68a) !important;
+  color: #92400e !important;
+  border: 1px solid #f59e0b !important;
+  box-shadow: 0 1px 4px rgba(245, 158, 11, 0.25) !important;
+}
+
+.rank-2-badge {
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0) !important;
+  color: #334155 !important;
+  border: 1px solid #94a3b8 !important;
+}
+
+.rank-3-badge {
+  background: linear-gradient(135deg, #fff7ed, #fed7aa) !important;
+  color: #9a3412 !important;
+  border: 1px solid #ea580c !important;
+}
+
 /* ---- Responsive ---- */
 @media (max-width: 991.98px) {
   .nav-search-form { max-width: 100%; margin: 0.75rem 0; }
@@ -2017,6 +2231,9 @@ textarea.form-control {
   .hero-stats { gap: 1.25rem; }
   .detail-hero { padding: 2rem 0; }
   .tab-btn { padding: 0.4rem 0.75rem; font-size: 0.78rem; }
+  .arena-sprint-bar { flex-direction: column; align-items: flex-start !important; }
+  .sprint-timer-card { align-items: flex-start !important; width: 100%; }
+  .timer-digits { width: 100%; text-align: center; }
 }
 
 @media (max-width: 575.98px) {

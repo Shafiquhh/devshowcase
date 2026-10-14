@@ -76,7 +76,11 @@ def profile_view(request, username):
 
 
 @login_required
-def edit_profile(request):
+def edit_profile(request, username=None):
+    if username and username != request.user.username and not request.user.is_superuser:
+        messages.warning(request, "You can only edit your own profile.")
+        return redirect('accounts:edit_profile', username=request.user.username)
+
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
 
     if request.method == 'POST':

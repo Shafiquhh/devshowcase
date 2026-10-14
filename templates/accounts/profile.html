@@ -21,6 +21,19 @@
           <div>
             <h1 class="profile-name">
               {{ profile_user.get_full_name|default:profile_user.username }}
+              {% if profile.total_likes_received >= 10 %}
+                <span class="badge" style="background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;border:1px solid #f59e0b;font-weight:800;font-size:0.72rem;padding:3px 9px;border-radius:4px;vertical-align:middle;margin-left:6px;letter-spacing:0.04em;display:inline-flex;align-items:center;">
+                  <i class="bi bi-trophy-fill text-warning me-1"></i> ARENA CHAMPION
+                </span>
+              {% elif profile.total_projects >= 1 %}
+                <span class="badge" style="background:var(--accent-subtle);color:var(--accent);border:1px solid var(--accent-border);font-weight:800;font-size:0.72rem;padding:3px 9px;border-radius:4px;vertical-align:middle;margin-left:6px;letter-spacing:0.04em;display:inline-flex;align-items:center;">
+                  <i class="bi bi-lightning-charge-fill me-1"></i> CONTENDER
+                </span>
+              {% else %}
+                <span class="badge" style="background:var(--bg-tertiary);color:var(--text-secondary);border:1px solid var(--border);font-weight:800;font-size:0.72rem;padding:3px 9px;border-radius:4px;vertical-align:middle;margin-left:6px;letter-spacing:0.04em;display:inline-flex;align-items:center;">
+                  <i class="bi bi-rocket me-1"></i> ROOKIE
+                </span>
+              {% endif %}
             </h1>
             <p class="profile-username">@{{ profile_user.username }}</p>
             {% if profile.bio %}
@@ -61,19 +74,19 @@
       <div class="col-6 col-md-3">
         <div class="profile-stat">
           <span class="profile-stat-num">{{ profile.total_projects }}</span>
-          <span class="profile-stat-label">Projects</span>
+          <span class="profile-stat-label"><i class="bi bi-rocket-takeoff text-accent me-1"></i> Projects Built</span>
         </div>
       </div>
       <div class="col-6 col-md-3">
         <div class="profile-stat">
           <span class="profile-stat-num">{{ profile.total_likes_received }}</span>
-          <span class="profile-stat-label">Likes Received</span>
+          <span class="profile-stat-label"><i class="bi bi-fire text-warning me-1"></i> Upvotes Won</span>
         </div>
       </div>
       <div class="col-6 col-md-3">
         <div class="profile-stat">
           <span class="profile-stat-num">{{ profile_user.date_joined|date:"Y" }}</span>
-          <span class="profile-stat-label">Member Since</span>
+          <span class="profile-stat-label"><i class="bi bi-shield-check text-success me-1"></i> In the Arena Since</span>
         </div>
       </div>
       <div class="col-6 col-md-3">
@@ -81,7 +94,7 @@
           {% with liked_count=profile_user.likes.count %}
           <span class="profile-stat-num">{{ liked_count }}</span>
           {% endwith %}
-          <span class="profile-stat-label">Likes Given</span>
+          <span class="profile-stat-label"><i class="bi bi-caret-up-fill text-primary me-1"></i> Boosts Given</span>
         </div>
       </div>
     </div>
