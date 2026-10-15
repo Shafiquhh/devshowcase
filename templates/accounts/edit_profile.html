@@ -59,26 +59,18 @@
       <div class="form-card mb-4">
         <h2 class="form-section-title"><i class="bi bi-card-text"></i> Profile Details</h2>
 
-        <!-- Avatar -->
+        <!-- Dynamic Letter Avatar -->
         <div class="mb-4">
-          <label class="form-label">Profile Picture</label>
-          <div class="d-flex align-items-center gap-3 mb-3">
-            {% if user.profile.avatar %}
-              <img src="{{ user.profile.avatar.url }}" alt="Current avatar" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--accent);" id="avatar-preview" />
-            {% else %}
-              <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--secondary));color:white;font-size:1.5rem;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid var(--accent);" id="avatar-placeholder">
-                {{ user.username|slice:":1"|upper }}
-              </div>
-              <img src="" id="avatar-preview" style="display:none;width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--accent);" alt="Avatar preview" />
-            {% endif %}
+          <label class="form-label">Profile Avatar</label>
+          <div class="d-flex align-items-center gap-3 p-3" style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-md);">
+            <div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#707ce6);color:white;font-size:1.4rem;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(94,106,210,0.25);flex-shrink:0;">
+              {{ user.username|slice:":1"|upper }}
+            </div>
             <div>
-              {{ profile_form.avatar }}
-              <div class="form-text">JPEG, PNG, WebP · Max 2 MB</div>
+              <div style="font-weight:600;font-size:0.92rem;color:var(--text-primary);">Automatic Dynamic Initial Avatar</div>
+              <div class="form-text mt-0">DevShowcase uses high-performance zero-storage initial avatars. Fast, sleek, and free of storage limits!</div>
             </div>
           </div>
-          {% if profile_form.avatar.errors %}
-            <div class="invalid-feedback d-block">{{ profile_form.avatar.errors|join:', ' }}</div>
-          {% endif %}
         </div>
 
         <div class="mb-3">
@@ -122,27 +114,6 @@
 {% block extra_js %}
 <script>
 // Avatar live preview
-const avatarInput = document.getElementById('id_avatar');
-const avatarPreview = document.getElementById('avatar-preview');
-const avatarPlaceholder = document.getElementById('avatar-placeholder');
-
-if (avatarInput) {
-  avatarInput.addEventListener('change', function() {
-    const file = this.files?.[0];
-    if (file && file.type.startsWith('image/')) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        if (avatarPreview) {
-          avatarPreview.src = e.target.result;
-          avatarPreview.style.display = 'block';
-        }
-        if (avatarPlaceholder) avatarPlaceholder.style.display = 'none';
-      };
-      reader.readAsDataURL(file);
-    }
-  });
-}
-
 // History management: prevent landing back on edit form after saving
 const editForm = document.getElementById('edit-profile-form');
 if (editForm) {

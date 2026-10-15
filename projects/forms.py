@@ -18,7 +18,7 @@ class ProjectForm(forms.ModelForm):
 
     class Meta:
         model = Project
-        fields = ('title', 'description', 'category', 'thumbnail', 'github_url', 'demo_url')
+        fields = ('title', 'description', 'category', 'github_url', 'demo_url')
         widgets = {
             'title': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -30,11 +30,6 @@ class ProjectForm(forms.ModelForm):
                 'placeholder': 'Describe what your project does, what problem it solves, and what technologies you used...',
             }),
             'category': forms.Select(attrs={'class': 'form-select'}),
-            'thumbnail': forms.FileInput(attrs={
-                'class': 'form-control',
-                'accept': 'image/*',
-                'id': 'thumbnail-upload',
-            }),
             'github_url': forms.URLInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'https://github.com/username/repo',
@@ -52,12 +47,6 @@ class ProjectForm(forms.ModelForm):
             existing_tags = self.instance.tags.values_list('name', flat=True)
             self.fields['tags_input'].initial = ', '.join(existing_tags)
 
-    def clean_thumbnail(self):
-        thumbnail = self.cleaned_data.get('thumbnail')
-        from django.core.files.uploadedfile import UploadedFile
-        if thumbnail and isinstance(thumbnail, UploadedFile):
-            validate_image_file(thumbnail)
-        return thumbnail
 
     def clean_tags_input(self):
         raw = self.cleaned_data.get('tags_input', '')

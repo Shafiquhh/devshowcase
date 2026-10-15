@@ -102,7 +102,7 @@ class UserUpdateForm(forms.ModelForm):
 class ProfileUpdateForm(forms.ModelForm):
     class Meta:
         model = UserProfile
-        fields = ('bio', 'avatar', 'website', 'github_username', 'twitter_username')
+        fields = ('bio', 'website', 'github_username', 'twitter_username')
         widgets = {
             'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Tell us about yourself...'}),
             'website': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://yourwebsite.com'}),
@@ -110,29 +110,3 @@ class ProfileUpdateForm(forms.ModelForm):
             'twitter_username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Twitter/X username'}),
         }
 
-    def clean_avatar(self):
-        avatar = self.cleaned_data.get('avatar')
-        from django.core.files.uploadedfile import UploadedFile
-        # Only validate when a new file was actually uploaded by user
-        if avatar and isinstance(avatar, UploadedFile):
-            # Check size
-            if avatar.size > 2 * 1024 * 1024:
-                raise forms.ValidationError("Avatar image must be 2 MB or smaller.")
-            # Validate using Pillow
-            try:
-                avatar.seek(0)
-                img = PILImage.open(avatar.file)
-                if img.format not in ('JPEG', 'PNG', 'GIF', 'WEBP'):
-                    raise forms.ValidationError(
-                        "Upload a valid image. Only JPEG, PNG, GIF, and WebP are allowed."
-                    )
-                avatar.seek(0)
-            except forms.ValidationError:
-                raise
-            except Exception:
-                try:
-                    avatar.seek(0)
-                except Exception:
-                    pass
-                raise forms.ValidationError("The uploaded file is not a valid image.")
-        return avatar

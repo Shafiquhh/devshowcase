@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.views.decorators.cache import cache_page
 
-from .models import Project, ProjectImage, Like, Tag, CATEGORY_CHOICES
+from .models import Project, ProjectImage, Like, Tag, Notification, CATEGORY_CHOICES
 from .forms import ProjectForm, ProjectImageForm, SearchForm
 from .image_utils import get_image_dimensions
 
@@ -120,38 +120,15 @@ def project_detail(request, slug):
 
 @login_required
 def project_create(request):
-    """Create a new project with optional images."""
+    """Upload / enter a new project with automatic visual icon styling (no file storage)."""
     if request.method == 'POST':
-        form = ProjectForm(request.POST, request.FILES)
-        image_form = ProjectImageForm(request.POST, request.FILES)
-
-        if form.is_valid() and image_form.is_valid():
+        form = ProjectForm(request.POST)
+        if form.is_valid():
             with transaction.atomic():
                 project = form.save(commit=False)
                 project.author = request.user
                 project.save()
                 form._save_tags(project)
-
-                # Handle thumbnail
-                if project.thumbnail:
-                    try:
-                        w, h = get_image_dimensions(project.thumbnail.file)
-                        # Just save dimensions as metadata (thumbnail already saved via model)
-                    except Exception:
-                        pass
-
-                # Handle additional images
-                images = image_form.cleaned_data.get('images', [])
-                for idx, img_file in enumerate(images):
-                    w, h = get_image_dimensions(img_file)
-                    ProjectImage.objects.create(
-                        project=project,
-                        image=img_file,
-                        file_size=img_file.size,
-                        width=w,
-                        height=h,
-                        order=idx,
-                    )
 
             messages.success(request, f'Project "{project.title}" has been published!')
             logger.info(f'Project created: {project.slug} by {request.user.username}')
@@ -160,12 +137,10 @@ def project_create(request):
             messages.error(request, 'Please fix the errors below.')
     else:
         form = ProjectForm()
-        image_form = ProjectImageForm()
 
     return render(request, 'projects/create.html', {
         'form': form,
-        'image_form': image_form,
-        'title': 'Upload Project',
+        'title': 'Enter New Project',
     })
 
 
@@ -178,27 +153,12 @@ def project_edit(request, slug):
         return redirect('projects:detail', slug=slug)
 
     if request.method == 'POST':
-        form = ProjectForm(request.POST, request.FILES, instance=project)
-        image_form = ProjectImageForm(request.POST, request.FILES, project=project)
-
-        if form.is_valid() and image_form.is_valid():
+        form = ProjectForm(request.POST, instance=project)
+        if form.is_valid():
             with transaction.atomic():
                 project = form.save(commit=False)
                 project.save()
                 form._save_tags(project)
-
-                images = image_form.cleaned_data.get('images', [])
-                for idx, img_file in enumerate(images):
-                    w, h = get_image_dimensions(img_file)
-                    existing_count = project.images.count()
-                    ProjectImage.objects.create(
-                        project=project,
-                        image=img_file,
-                        file_size=img_file.size,
-                        width=w,
-                        height=h,
-                        order=existing_count + idx,
-                    )
 
             messages.success(request, f'Project "{project.title}" has been updated!')
             return redirect('projects:detail', slug=project.slug)
@@ -206,35 +166,34 @@ def project_edit(request, slug):
             messages.error(request, 'Please fix the errors below.')
     else:
         form = ProjectForm(instance=project)
-        image_form = ProjectImageForm(project=project)
 
     return render(request, 'projects/create.html', {
         'form': form,
-        'image_form': image_form,
         'project': project,
         'title': f'Edit: {project.title}',
-        'existing_images': project.images.all(),
     })
 
 
 @login_required
 @require_POST
 def project_delete(request, slug):
-    """Delete a project. Only the owner can delete."""
-    project = get_object_or_404(Project, slug=slug)
+    """Delete a project safely. Only the owner can delete."""
+    project = Project.objects.filter(slug=slug).first()
+    if not project:
+        # Prevent 404 if user double-clicked delete button or retry occurred
+        messages.info(request, 'This project was already deleted.')
+        return redirect('projects:home')
+
     if request.user != project.author:
         messages.error(request, 'You are not authorized to delete this project.')
-        return redirect('projects:detail', slug=slug)
+        return redirect('projects:home')
 
     title = project.title
-    # Delete images first (triggers file cleanup via model delete)
-    for img in project.images.all():
-        img.delete()
     project.delete()
 
-    messages.success(request, f'Project "{title}" has been deleted.')
+    messages.success(request, f'Project "{title}" has been permanently deleted.')
     logger.info(f'Project deleted: {slug} by {request.user.username}')
-    return redirect('accounts:profile', username=request.user.username)
+    return redirect('projects:home')
 
 
 @login_required
@@ -278,6 +237,15 @@ def toggle_like(request, slug):
             )
             if created:
                 liked = True
+                if request.user != project.author:
+                    Notification.objects.create(
+                        recipient=project.author,
+                        sender=request.user,
+                        project=project,
+                        notification_type='boost',
+                        title='Project Boosted! 🚀',
+                        message=f'@{request.user.username} boosted your project "{project.title}"!',
+                    )
             else:
                 like.delete()
                 liked = False
@@ -291,6 +259,28 @@ def toggle_like(request, slug):
         'liked': liked,
         'like_count': like_count,
     })
+
+
+@login_required
+@require_POST
+def mark_all_notifications_read(request):
+    """Mark all unread notifications for current user as read."""
+    request.user.notifications.filter(is_read=False).update(is_read=True)
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'success': True})
+    return redirect(request.META.get('HTTP_REFERER', 'projects:home'))
+
+
+@login_required
+def mark_notification_read(request, pk):
+    """Mark a notification as read and redirect to the project."""
+    notif = get_object_or_404(Notification, pk=pk, recipient=request.user)
+    notif.is_read = True
+    notif.save(update_fields=['is_read'])
+    if notif.project:
+        return redirect('projects:detail', slug=notif.project.slug)
+    return redirect('projects:home')
+
 
 
 def search(request):

@@ -80,7 +80,7 @@ def logout_view(request):
 
 
 def profile_view(request, username):
-    profile_user = get_object_or_404(User, username=username)
+    profile_user = get_object_or_404(User, username__iexact=username)
     profile, _ = UserProfile.objects.get_or_create(user=profile_user)
     projects = profile_user.projects.order_by('-created_at')
     context = {
@@ -106,7 +106,7 @@ def edit_profile(request, username=None):
 
     if request.method == 'POST':
         user_form = UserUpdateForm(request.POST, instance=request.user)
-        profile_form = ProfileUpdateForm(request.POST, request.FILES, instance=profile)
+        profile_form = ProfileUpdateForm(request.POST, instance=profile)
 
         if user_form.is_valid() and profile_form.is_valid():
             try:

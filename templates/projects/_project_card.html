@@ -19,17 +19,11 @@
     {% endif %}
   </div>
 
-  <!-- Thumbnail -->
+  <!-- Visual Category Icon Badge -->
   <a href="{{ project.get_absolute_url }}" class="prow-thumb-link" aria-label="View {{ project.title }}">
-    {% if project.thumbnail %}
-      <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" class="prow-thumb" loading="lazy" />
-    {% elif project.images.exists %}
-      <img src="{{ project.images.first.image.url }}" alt="{{ project.title }}" class="prow-thumb" loading="lazy" />
-    {% else %}
-      <div class="prow-thumb-placeholder">
-        <i class="bi bi-code-slash"></i>
-      </div>
-    {% endif %}
+    <div class="prow-thumb-icon-box {{ project.gradient_theme }}" title="{{ project.get_category_display }}">
+      <i class="bi {{ project.category_icon }}"></i>
+    </div>
   </a>
 
   <!-- Center Content -->
@@ -72,11 +66,7 @@
 
     <div class="prow-bottom-line">
       <a href="{% url 'accounts:profile' project.author.username %}" class="prow-author">
-        {% if project.author.profile.avatar %}
-          <img src="{{ project.author.profile.avatar.url }}" alt="{{ project.author.username }}" class="prow-avatar" />
-        {% else %}
-          <div class="prow-avatar-initial">{{ project.author.username|slice:":1"|upper }}</div>
-        {% endif %}
+        <div class="prow-avatar-initial">{{ project.author.username|slice:":1"|upper }}</div>
         <span class="prow-username">{{ project.author.username }}</span>
       </a>
 

@@ -18,7 +18,7 @@
       </p>
     </div>
 
-    <form method="post" enctype="multipart/form-data" id="project-form" novalidate>
+    <form method="post" id="project-form" novalidate>
       {% csrf_token %}
 
       <!-- Project Info -->
@@ -94,84 +94,21 @@
         </div>
       </div>
 
-      <!-- Images -->
+      <!-- Visual Card Theme -->
       <div class="form-card mb-4">
         <h2 class="form-section-title">
-          <i class="bi bi-images"></i> Images (Optional)
+          <i class="bi bi-palette"></i> Project Visual Theme
         </h2>
-
-        <!-- Thumbnail -->
-        <div class="mb-4">
-          <label class="form-label">Project Thumbnail</label>
-          <p class="form-text mb-2">The main image displayed on cards and at the top of your project page.</p>
-
-          {% if project and project.thumbnail %}
-          <div class="mb-3 d-flex align-items-center gap-3" id="current-thumbnail">
-            <img src="{{ project.thumbnail.url }}" alt="Current thumbnail" style="width:80px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" id="thumbnail-preview" />
-            <span style="color:var(--text-muted);font-size:0.8rem;">Current thumbnail</span>
-          </div>
-          {% else %}
-          <img id="thumbnail-preview" src="" alt="Thumbnail preview" style="display:none;width:120px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--accent);margin-bottom:0.75rem;" />
-          {% endif %}
-
-          <div class="upload-zone" data-input-id="thumbnail-upload" style="padding:1.25rem;">
-            {{ form.thumbnail }}
-            <div class="mt-2" style="pointer-events:none;">
-              <i class="bi bi-image upload-zone-icon" style="font-size:1.75rem;"></i>
-              <p class="upload-zone-text">Click or drag to upload thumbnail</p>
-              <p class="upload-zone-hint">JPEG, PNG, WebP · Max 5 MB</p>
+        <div class="p-3" style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-md);">
+          <div class="d-flex align-items-center gap-3">
+            <div id="visual-badge-preview" class="prow-thumb-icon-box {% if project %}{{ project.gradient_theme }}{% else %}theme-indigo{% endif %}" style="width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;box-shadow:0 4px 14px rgba(94,106,210,0.25);flex-shrink:0;">
+              <i class="bi {% if project %}{{ project.category_icon }}{% else %}bi-code-square{% endif %}" id="visual-icon-preview"></i>
+            </div>
+            <div>
+              <div style="font-weight:600;font-size:0.95rem;color:var(--text-primary);">Automatic Dynamic Category Badge</div>
+              <div class="form-text mt-0">Your project is assigned a high-performance visual theme based on its category. No image upload or server storage needed!</div>
             </div>
           </div>
-          {% if form.thumbnail.errors %}
-            <div class="invalid-feedback d-block">{{ form.thumbnail.errors|join:', ' }}</div>
-          {% endif %}
-        </div>
-
-        <!-- Additional images -->
-        <div>
-          <label class="form-label">
-            Additional Screenshots
-            {% if project %}
-              <span style="color:var(--text-muted);font-size:0.8rem;">({{ project.images.count }}/5 uploaded)</span>
-            {% endif %}
-          </label>
-          <p class="form-text mb-2">Upload up to 5 project screenshots. These appear in the image gallery.</p>
-
-          <!-- Existing images (edit mode) -->
-          {% if existing_images %}
-          <div class="row g-2 mb-3">
-            {% for img in existing_images %}
-            <div class="col-3 col-md-2" id="img-container-{{ img.pk }}">
-              <div style="position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1;border:1px solid var(--border);">
-                <img src="{{ img.image.url }}" alt="Screenshot {{ forloop.counter }}" style="width:100%;height:100%;object-fit:cover;" />
-                <button
-                  type="button"
-                  class="preview-remove"
-                  style="position:absolute;top:4px;right:4px;"
-                  onclick="deleteImage({{ img.pk }})"
-                  id="del-{{ img.pk }}"
-                >
-                  <i class="bi bi-x"></i>
-                </button>
-              </div>
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %}
-
-          <div class="upload-zone" data-input-id="project-images-upload">
-            {{ image_form.images }}
-            <div class="mt-2" style="pointer-events:none;">
-              <i class="bi bi-cloud-upload upload-zone-icon" style="font-size:1.75rem;"></i>
-              <p class="upload-zone-text">Click or drag to upload screenshots</p>
-              <p class="upload-zone-hint">Up to 5 images · JPEG, PNG, WebP · Max 5 MB each</p>
-            </div>
-          </div>
-          {% if image_form.images.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in image_form.images.errors %}{{ error }}{% endfor %}
-            </div>
-          {% endif %}
         </div>
       </div>
 
@@ -210,7 +147,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-outline-accent" data-bs-dismiss="modal">Cancel</button>
-        <form method="post" action="{% url 'projects:delete' project.slug %}">
+        <form method="post" action="{% url 'projects:delete' project.slug %}" onsubmit="var b=this.querySelector('button[type=submit]'); if(b){b.disabled=true; b.innerHTML='<span class=\'spinner-border spinner-border-sm me-1\'></span>Deleting...';}">
           {% csrf_token %}
           <button type="submit" class="btn-danger-outline" id="confirm-delete-edit-btn">
             <i class="bi bi-trash"></i> Delete
@@ -226,24 +163,30 @@
 
 {% block extra_js %}
 <script>
-{% if project %}
-async function deleteImage(imageId) {
-  if (!confirm('Remove this screenshot?')) return;
-  try {
-    const res = await fetch(`/image/${imageId}/delete/`, {
-      method: 'POST',
-      headers: { 'X-CSRFToken': '{{ csrf_token }}', 'X-Requested-With': 'XMLHttpRequest' },
-    });
-    const data = await res.json();
-    if (data.success) {
-      const el = document.getElementById(`img-container-${imageId}`);
-      if (el) el.remove();
-      showToast('Screenshot removed.', 'success');
-    }
-  } catch (e) {
-    showToast('Failed to remove screenshot.', 'error');
-  }
+const categoryIcons = {
+  'web': 'bi-globe2',
+  'mobile': 'bi-phone',
+  'ml': 'bi-cpu',
+  'data': 'bi-graph-up-arrow',
+  'game': 'bi-controller',
+  'devtools': 'bi-terminal',
+  'api': 'bi-hdd-network',
+  'ui': 'bi-palette',
+  'security': 'bi-shield-lock',
+  'blockchain': 'bi-currency-bitcoin',
+  'iot': 'bi-broadcast-pin',
+  'open_source': 'bi-git',
+  'other': 'bi-code-square'
+};
+
+const categorySelect = document.getElementById('id_category');
+const visualIcon = document.getElementById('visual-icon-preview');
+
+if (categorySelect && visualIcon) {
+  categorySelect.addEventListener('change', function() {
+    const iconClass = categoryIcons[this.value] || 'bi-code-square';
+    visualIcon.className = `bi ${iconClass}`;
+  });
 }
-{% endif %}
 </script>
 {% endblock %}

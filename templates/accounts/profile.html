@@ -9,11 +9,7 @@
   <div class="container">
     <div class="row g-4 align-items-center">
       <div class="col-auto">
-        {% if profile.avatar %}
-          <img src="{{ profile.avatar.url }}" alt="{{ profile_user.username }}" class="profile-avatar-lg" />
-        {% else %}
-          <div class="profile-avatar-placeholder-lg">{{ profile_user.username|slice:":1"|upper }}</div>
-        {% endif %}
+        <div class="profile-avatar-placeholder-lg">{{ profile_user.username|slice:":1"|upper }}</div>
       </div>
 
       <div class="col">

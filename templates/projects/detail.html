@@ -107,52 +107,18 @@
     <div class="row g-4">
       <!-- Main content -->
       <div class="col-lg-8">
-        <!-- Gallery -->
-        {% if project.thumbnail or images %}
-        <div class="detail-card">
-          <h2 class="detail-card-title"><i class="bi bi-images"></i> Gallery</h2>
-          {% if project.thumbnail %}
-            <div class="gallery-main" id="gallery-main-container">
-              <img
-                id="gallery-main-img"
-                src="{{ project.thumbnail.url }}"
-                alt="{{ project.title }}"
-                style="transition: opacity 0.15s ease; cursor: zoom-in; max-width:100%; max-height:100%; object-fit: contain;"
-              />
+        <!-- Project Visual Banner -->
+        <div class="detail-card project-showcase-banner {{ project.gradient_theme }} mb-4">
+          <div class="project-showcase-inner">
+            <div class="project-showcase-icon-box">
+              <i class="bi {{ project.category_icon }}"></i>
             </div>
-            {% if images %}
-            <div class="gallery-thumbs mt-3">
-              <div class="gallery-thumb active" data-full="{{ project.thumbnail.url }}">
-                <img src="{{ project.thumbnail.url }}" alt="Thumbnail" />
-              </div>
-              {% for img in images %}
-              <div class="gallery-thumb" data-full="{{ img.image.url }}">
-                <img src="{{ img.image.url }}" alt="Screenshot {{ forloop.counter }}" />
-              </div>
-              {% endfor %}
+            <div class="project-showcase-info">
+              <span class="prow-cat-pill mb-2 d-inline-block">{{ project.get_category_display }}</span>
+              <h2 class="project-showcase-title mb-0">{{ project.title }}</h2>
             </div>
-            {% endif %}
-          {% elif images %}
-            <div class="gallery-main" id="gallery-main-container">
-              <img
-                id="gallery-main-img"
-                src="{{ images.0.image.url }}"
-                alt="{{ project.title }}"
-                style="transition: opacity 0.15s ease; cursor: zoom-in; max-width:100%; max-height:100%; object-fit: contain;"
-              />
-            </div>
-            {% if images|length > 1 %}
-            <div class="gallery-thumbs mt-3">
-              {% for img in images %}
-              <div class="gallery-thumb {% if forloop.first %}active{% endif %}" data-full="{{ img.image.url }}">
-                <img src="{{ img.image.url }}" alt="Screenshot {{ forloop.counter }}" />
-              </div>
-              {% endfor %}
-            </div>
-            {% endif %}
-          {% endif %}
+          </div>
         </div>
-        {% endif %}
 
         <!-- Description -->
         <div class="detail-card">
@@ -160,33 +126,7 @@
           <div class="detail-description">{{ project.description }}</div>
         </div>
 
-        <!-- Screenshots owned by user (edit option) -->
-        {% if is_owner and images %}
-        <div class="detail-card">
-          <h2 class="detail-card-title"><i class="bi bi-images"></i> Manage Screenshots</h2>
-          <div class="row g-2">
-            {% for img in images %}
-            <div class="col-4 col-md-3" id="img-container-{{ img.pk }}">
-              <div style="position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1;border:1px solid var(--border);">
-                <img src="{{ img.image.url }}" alt="Screenshot {{ forloop.counter }}" style="width:100%;height:100%;object-fit:cover;" />
-                <button
-                  class="preview-remove"
-                  style="position:absolute;top:4px;right:4px;"
-                  onclick="deleteImage({{ img.pk }}, '{{ img.image.url }}')"
-                  aria-label="Delete screenshot"
-                  id="del-img-{{ img.pk }}"
-                >
-                  <i class="bi bi-x"></i>
-                </button>
-              </div>
-              <p style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;text-align:center;">
-                {{ img.width }}×{{ img.height }}
-              </p>
-            </div>
-            {% endfor %}
-          </div>
-        </div>
-        {% endif %}
+
       </div>
 
       <!-- Sidebar -->
@@ -195,11 +135,7 @@
         <div class="detail-card">
           <h2 class="detail-card-title"><i class="bi bi-person-circle"></i> Creator</h2>
           <div class="author-card">
-            {% if project.author.profile.avatar %}
-              <img src="{{ project.author.profile.avatar.url }}" alt="{{ project.author.username }}" class="author-avatar" />
-            {% else %}
-              <div class="author-avatar-placeholder">{{ project.author.username|slice:":1"|upper }}</div>
-            {% endif %}
+            <div class="author-avatar-placeholder">{{ project.author.username|slice:":1"|upper }}</div>
             <div class="author-info">
               <h6><a href="{% url 'accounts:profile' project.author.username %}" style="color:var(--text-primary);">{{ project.author.get_full_name|default:project.author.username }}</a></h6>
               <p>@{{ project.author.username }}</p>
@@ -253,12 +189,7 @@
               <span style="color:var(--text-muted);font-size:0.875rem;"><i class="bi bi-calendar me-2"></i>Published</span>
               <strong>{{ project.created_at|date:"M d, Y" }}</strong>
             </div>
-            {% if images %}
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;">
-              <span style="color:var(--text-muted);font-size:0.875rem;"><i class="bi bi-images me-2"></i>Screenshots</span>
-              <strong>{{ images|length }}</strong>
-            </div>
-            {% endif %}
+
           </div>
         </div>
       </div>
@@ -286,7 +217,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-outline-accent" data-bs-dismiss="modal" id="cancel-delete-btn">Cancel</button>
-        <form method="post" action="{% url 'projects:delete' project.slug %}">
+        <form method="post" action="{% url 'projects:delete' project.slug %}" onsubmit="var b=this.querySelector('button[type=submit]'); if(b){b.disabled=true; b.innerHTML='<span class=\'spinner-border spinner-border-sm me-1\'></span>Deleting...';}">
           {% csrf_token %}
           <button type="submit" class="btn-danger-outline" id="confirm-delete-btn">
             <i class="bi bi-trash"></i> Delete Permanently
@@ -301,23 +232,4 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
-async function deleteImage(imageId, imageUrl) {
-  if (!confirm('Remove this screenshot permanently?')) return;
-  try {
-    const res = await fetch(`/image/${imageId}/delete/`, {
-      method: 'POST',
-      headers: { 'X-CSRFToken': '{{ csrf_token }}', 'X-Requested-With': 'XMLHttpRequest' },
-    });
-    const data = await res.json();
-    if (data.success) {
-      const container = document.getElementById(`img-container-${imageId}`);
-      if (container) container.remove();
-      showToast('Screenshot removed.', 'success');
-    }
-  } catch (e) {
-    showToast('Failed to remove screenshot.', 'error');
-  }
-}
-</script>
 {% endblock %}

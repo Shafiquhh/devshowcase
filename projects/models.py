@@ -123,8 +123,40 @@ class Project(models.Model):
             return False
         return self.likes.filter(user=user).exists()
 
+    @property
+    def category_icon(self):
+        icons = {
+            'web': 'bi-globe2',
+            'mobile': 'bi-phone',
+            'ml': 'bi-cpu',
+            'data': 'bi-graph-up-arrow',
+            'game': 'bi-controller',
+            'devtools': 'bi-terminal',
+            'api': 'bi-hdd-network',
+            'ui': 'bi-palette',
+            'security': 'bi-shield-lock',
+            'blockchain': 'bi-currency-bitcoin',
+            'iot': 'bi-broadcast-pin',
+            'open_source': 'bi-git',
+            'other': 'bi-code-square',
+        }
+        return icons.get(self.category, 'bi-code-square')
+
+    @property
+    def gradient_theme(self):
+        themes = [
+            'theme-indigo',
+            'theme-cyan',
+            'theme-emerald',
+            'theme-purple',
+            'theme-amber',
+            'theme-rose',
+        ]
+        val = sum(ord(c) for c in (self.title or '')) + len(self.category or '')
+        return themes[val % len(themes)]
+
     def delete(self, *args, **kwargs):
-        # Clean up thumbnail
+        # Clean up thumbnail if any existed
         if self.thumbnail:
             try:
                 storage = self.thumbnail.storage
@@ -186,3 +218,38 @@ class Like(models.Model):
 
     def __str__(self):
         return f'{self.user.username} likes {self.project.title}'
+
+
+class Notification(models.Model):
+    recipient = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='notifications',
+    )
+    sender = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='sent_notifications',
+    )
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name='notifications',
+        null=True,
+        blank=True,
+    )
+    notification_type = models.CharField(max_length=30, default='boost')
+    title = models.CharField(max_length=150, default='Project Boosted')
+    message = models.CharField(max_length=255)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['recipient', 'is_read', '-created_at']),
+        ]
+
+    def __str__(self):
+        return f'Notification for {self.recipient.username}: {self.message}'
+

@@ -2656,3 +2656,178 @@ html, body {
     justify-content: center !important;
   }
 }
+
+/* ---- 8. Notifications Bell & Dropdown ---- */
+.nav-notification-btn {
+  color: var(--text-secondary) !important;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  transition: all var(--transition);
+  position: relative;
+}
+
+.nav-notification-btn:hover,
+.nav-notification-btn[aria-expanded="true"] {
+  color: var(--accent) !important;
+  background: var(--accent-subtle);
+}
+
+.notification-badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  background: #ff4757;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px var(--bg-card);
+}
+
+.notification-dropdown {
+  width: 340px;
+  max-width: 90vw;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.notification-item {
+  transition: background var(--transition);
+}
+
+.notification-item:hover {
+  background: var(--bg-secondary);
+}
+
+.notification-item.unread {
+  background: rgba(94, 106, 210, 0.05);
+}
+
+.notif-icon-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+.unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 6px;
+}
+
+/* ---- 9. Project Icon Badge & Themes ---- */
+.prow-thumb-icon-box {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  font-size: 1.25rem;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform var(--transition);
+}
+
+.prow-card:hover .prow-thumb-icon-box {
+  transform: scale(1.05);
+}
+
+.theme-indigo {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+}
+
+.theme-cyan {
+  background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+}
+
+.theme-emerald {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+}
+
+.theme-purple {
+  background: linear-gradient(135deg, #9333ea 0%, #c026d3 100%);
+}
+
+.theme-amber {
+  background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+}
+
+.theme-rose {
+  background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
+}
+
+/* ---- 10. Project Showcase Banner (Detail Page) ---- */
+.project-showcase-banner {
+  border-radius: var(--radius-lg);
+  padding: 2.25rem 2rem;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+.project-showcase-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.project-showcase-icon-box {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.25rem;
+  color: #ffffff;
+  flex-shrink: 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.project-showcase-title {
+  color: #ffffff !important;
+  font-weight: 800;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 576px) {
+  .project-showcase-banner {
+    padding: 1.5rem 1.25rem;
+  }
+  .project-showcase-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .project-showcase-icon-box {
+    width: 54px;
+    height: 54px;
+    font-size: 1.6rem;
+  }
+  .project-showcase-title {
+    font-size: 1.35rem;
+  }
+}
+

@@ -69,13 +69,56 @@
               <i class="bi bi-plus-lg me-1"></i>Enter Project
             </a>
           </li>
+
+          <!-- Notifications Dropdown -->
+          <li class="nav-item dropdown ms-2">
+            <a class="nav-link nav-notification-btn position-relative d-flex align-items-center justify-content-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="notifications-toggle" title="Notifications">
+              <i class="bi bi-bell-fill" style="font-size:1.15rem;"></i>
+              {% if unread_notifications_count > 0 %}
+                <span class="notification-badge" id="notif-badge">{{ unread_notifications_count }}</span>
+              {% endif %}
+            </a>
+            <div class="dropdown-menu dropdown-menu-end notification-dropdown p-0 shadow-lg" aria-labelledby="notifications-toggle">
+              <div class="notification-header d-flex justify-content-between align-items-center p-3 border-bottom">
+                <h6 class="mb-0 fw-bold" style="font-size:0.92rem;"><i class="bi bi-bell me-1 text-accent"></i> Notifications</h6>
+                {% if unread_notifications_count > 0 %}
+                <form method="post" action="{% url 'projects:notifications_mark_all_read' %}" class="d-inline" id="mark-all-read-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-link text-accent p-0 text-decoration-none" style="font-size:0.78rem;">Mark all as read</button>
+                </form>
+                {% endif %}
+              </div>
+              <div class="notification-list" style="max-height:340px;overflow-y:auto;">
+                {% if recent_notifications %}
+                  {% for notif in recent_notifications %}
+                  <a href="{% url 'projects:notification_read' notif.pk %}" class="notification-item d-flex align-items-start gap-2 p-3 border-bottom text-decoration-none {% if not notif.is_read %}unread{% endif %}">
+                    <div class="notif-icon-circle flex-shrink-0">
+                      <i class="bi {% if notif.notification_type == 'boost' %}bi-lightning-charge-fill text-warning{% else %}bi-bell-fill text-accent{% endif %}"></i>
+                    </div>
+                    <div class="flex-grow-1 min-w-0">
+                      <div class="notif-title fw-semibold text-truncate" style="color:var(--text-primary);font-size:0.86rem;">{{ notif.title }}</div>
+                      <div class="notif-message text-muted small text-break">{{ notif.message }}</div>
+                      <div class="notif-time text-muted" style="font-size:0.72rem;margin-top:2px;">{{ notif.created_at|timesince }} ago</div>
+                    </div>
+                    {% if not notif.is_read %}
+                      <span class="unread-dot flex-shrink-0" title="Unread"></span>
+                    {% endif %}
+                  </a>
+                  {% endfor %}
+                {% else %}
+                  <div class="p-4 text-center text-muted">
+                    <i class="bi bi-inbox fs-3 d-block mb-1 opacity-50"></i>
+                    <p class="mb-0 small">No notifications yet. When someone boosts your project, you will get notified here!</p>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </li>
+
+          <!-- User Menu Dropdown -->
           <li class="nav-item dropdown ms-2">
             <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 user-dropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="user-menu-toggle">
-              {% if user.profile.avatar %}
-                <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" class="nav-avatar" />
-              {% else %}
-                <div class="nav-avatar-placeholder">{{ user.username|slice:":1"|upper }}</div>
-              {% endif %}
+              <div class="nav-avatar-placeholder">{{ user.username|slice:":1"|upper }}</div>
               <span class="d-none d-md-inline">{{ user.username }}</span>
             </a>
             <ul class="dropdown-menu dropdown-menu-end user-dropdown-menu">
