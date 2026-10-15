@@ -77,6 +77,15 @@ if DATABASE_URL:
     elif url.hostname and ('supabase' in url.hostname or 'neon' in url.hostname or 'render' in url.hostname or 'railway' in url.hostname):
         db_options['sslmode'] = 'require'
 
+    # If using Supabase pooler, route to port 6543 (Transaction Mode) to support unlimited serverless clients
+    port = url.port or 5432
+    if url.hostname and 'pooler.supabase.com' in url.hostname and port == 5432:
+        port = 6543
+
+    # On serverless (Vercel) / external connection poolers (PgBouncer),
+    # CONN_MAX_AGE must be 0 so connections are returned immediately and never exhaust the pool.
+    conn_max_age = config('CONN_MAX_AGE', default=0, cast=int)
+
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -84,9 +93,9 @@ if DATABASE_URL:
             'USER': urllib.parse.unquote(url.username or ''),
             'PASSWORD': urllib.parse.unquote(url.password or ''),
             'HOST': url.hostname or 'localhost',
-            'PORT': url.port or 5432,
+            'PORT': port,
             'OPTIONS': db_options,
-            'CONN_MAX_AGE': config('CONN_MAX_AGE', default=600, cast=int),
+            'CONN_MAX_AGE': conn_max_age,
         }
     }
 elif DB_ENGINE in ('postgresql', 'postgres'):
@@ -98,7 +107,7 @@ elif DB_ENGINE in ('postgresql', 'postgres'):
             'PASSWORD': config('DB_PASSWORD', default='postgres'),
             'HOST': config('DB_HOST', default='localhost'),
             'PORT': config('DB_PORT', default='5432'),
-            'CONN_MAX_AGE': config('CONN_MAX_AGE', default=600, cast=int),
+            'CONN_MAX_AGE': config('CONN_MAX_AGE', default=0, cast=int),
         }
     }
 else:
