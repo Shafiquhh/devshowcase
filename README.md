@@ -26,7 +26,7 @@ A production-ready Django web application where developers can upload projects, 
 | Frontend | HTML5, CSS3, JavaScript (vanilla), Django Templates |
 | Static Files | WhiteNoise |
 | Image Processing | Pillow |
-| Forms | django-crispy-forms + crispy-bootstrap5 |
+| Forms | django - crispy-forms + crispy - bootstrap5 |
 
 ---
 
