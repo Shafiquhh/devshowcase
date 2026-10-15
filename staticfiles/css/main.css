@@ -1018,40 +1018,49 @@ code, pre, .mono {
   margin-top: 2px !important;
 }
 
-/* Compact responsiveness on small mobile (< 576px) */
-@media (max-width: 576px) {
-  .prow-card {
-    flex-wrap: wrap !important;
-    padding: 0.85rem !important;
-    gap: 0.75rem !important;
-  }
+/* ---- Custom Signature Upvote Character Symbol ---- */
+.upvote-char-svg {
+  display: inline-block !important;
+  vertical-align: middle !important;
+  flex-shrink: 0 !important;
+  color: var(--text-muted);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.16s ease !important;
+}
 
-  .prow-thumb-link {
-    width: 60px !important;
-    min-width: 60px !important;
-    height: 48px !important;
-  }
+.upvote-char-main {
+  fill: currentColor !important;
+}
 
-  .prow-body {
-    width: calc(100% - 110px) !important;
-  }
+.upvote-char-core {
+  fill: #ffffff !important;
+  opacity: 0.45 !important;
+  transition: opacity 0.2s ease, filter 0.2s ease !important;
+}
 
-  .prow-upvote-box {
-    width: 100% !important;
-    margin-left: 0 !important;
-    justify-content: flex-end !important;
-  }
+/* Hover: character leaps slightly upward */
+.prow-vote-btn:hover:not(.is-own) .upvote-char-svg,
+.detail-like-btn:hover:not(.is-own) .upvote-char-svg {
+  color: var(--accent) !important;
+  transform: translateY(-2px) scale(1.08) !important;
+}
 
-  .prow-vote-btn {
-    flex-direction: row !important;
-    gap: 0.5rem !important;
-    padding: 0.35rem 0.85rem !important;
-    min-width: unset !important;
-  }
+/* Liked state: glowing core and vibrant rocket */
+.prow-vote-btn.liked .upvote-char-svg,
+.detail-like-btn.liked .upvote-char-svg {
+  color: #ffffff !important;
+  transform: translateY(-1px) scale(1.1) !important;
+}
 
-  .prow-vote-btn .like-count {
-    margin-top: 0 !important;
-  }
+.prow-vote-btn.liked .upvote-char-core,
+.detail-like-btn.liked .upvote-char-core {
+  opacity: 0.95 !important;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9)) !important;
+}
+
+.podium-1 .prow-vote-btn.liked {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  border-color: #d97706 !important;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4) !important;
 }
 
 /* ---- Empty State ---- */
@@ -2217,27 +2226,359 @@ textarea.form-control {
   border: 1px solid #ea580c !important;
 }
 
-/* ---- Responsive ---- */
-@media (max-width: 991.98px) {
-  .nav-search-form { max-width: 100%; margin: 0.75rem 0; }
-  .leaderboard-tabs { flex-wrap: wrap; }
-  .hero-title { font-size: 2.15rem; }
+/* ==========================================================================
+   Comprehensive Mobile Responsiveness Overhaul
+   ========================================================================== */
+
+/* Prevent horizontal viewport blowouts across all devices */
+html, body {
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+  width: 100% !important;
+  position: relative !important;
 }
 
+/* Global container padding on mobile */
 @media (max-width: 767.98px) {
-  .form-card { padding: 1.5rem; }
-  .auth-card { padding: 2rem 1.5rem; }
-  .hero-section { padding: 3rem 0 2rem; }
-  .hero-stats { gap: 1.25rem; }
-  .detail-hero { padding: 2rem 0; }
-  .tab-btn { padding: 0.4rem 0.75rem; font-size: 0.78rem; }
-  .arena-sprint-bar { flex-direction: column; align-items: flex-start !important; }
-  .sprint-timer-card { align-items: flex-start !important; width: 100%; }
-  .timer-digits { width: 100%; text-align: center; }
+  .container {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+}
+
+/* 1. Mobile Navigation & Hamburger */
+@media (max-width: 991.98px) {
+  .navbar-collapse {
+    background: #ffffff !important;
+    border-top: 1px solid var(--border) !important;
+    padding: 1rem 0 !important;
+    margin-top: 0.5rem !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg) !important;
+  }
+
+  .nav-search-form {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0.5rem 0 0.85rem !important;
+  }
+
+  .navbar-nav {
+    gap: 0.35rem !important;
+    width: 100% !important;
+  }
+
+  .navbar-nav .nav-link {
+    padding: 0.65rem 0.85rem !important;
+    font-size: 0.95rem !important;
+    border-radius: var(--radius-sm) !important;
+  }
+
+  .btn-upload, .btn-register {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 0.65rem 1rem !important;
+    margin: 0.35rem 0 !important;
+  }
+
+  .user-dropdown-menu {
+    border: none !important;
+    box-shadow: none !important;
+    padding-left: 0.5rem !important;
+  }
+}
+
+/* 2. Hero Section Mobile */
+@media (max-width: 767.98px) {
+  .hero-section {
+    padding: 2.25rem 0 1.75rem !important;
+  }
+
+  .hero-title {
+    font-size: 1.85rem !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.02em !important;
+  }
+
+  .hero-subtitle {
+    font-size: 0.95rem !important;
+    line-height: 1.55 !important;
+    margin-bottom: 1.25rem !important;
+  }
+
+  .hero-stats {
+    display: flex !important;
+    gap: 1.25rem !important;
+    margin-top: 1.5rem !important;
+    padding-top: 1.25rem !important;
+    border-top: 1px solid var(--border) !important;
+  }
+
+  .hero-stat-number {
+    font-size: 1.4rem !important;
+  }
+
+  .hero-stat-label {
+    font-size: 0.72rem !important;
+  }
 }
 
 @media (max-width: 575.98px) {
-  .hero-cta-group { flex-direction: column; }
-  .btn-primary-cta, .btn-secondary-cta { width: 100%; justify-content: center; }
-  .profile-stat { padding: 0.75rem 1rem; }
+  .hero-title {
+    font-size: 1.65rem !important;
+  }
+
+  .hero-cta-group {
+    flex-direction: column !important;
+    gap: 0.65rem !important;
+    width: 100% !important;
+  }
+
+  .btn-primary-cta, .btn-secondary-cta {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 0.75rem 1.25rem !important;
+    font-size: 0.92rem !important;
+  }
+
+  .hero-stats {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 0.75rem !important;
+    text-align: center !important;
+  }
+}
+
+/* 3. Arena Sprint Banner Mobile */
+@media (max-width: 767.98px) {
+  .arena-sprint-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 0.9rem 1rem !important;
+    gap: 0.85rem !important;
+  }
+
+  .sprint-status-left {
+    align-items: center !important;
+  }
+
+  .sprint-title {
+    font-size: 0.92rem !important;
+  }
+
+  .sprint-timer-card {
+    align-items: stretch !important;
+    width: 100% !important;
+    border-top: 1px dashed rgba(245, 158, 11, 0.25) !important;
+    padding-top: 0.65rem !important;
+  }
+
+  .timer-desc {
+    text-align: center !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  .timer-digits {
+    width: 100% !important;
+    text-align: center !important;
+    font-size: 1.1rem !important;
+    padding: 0.35rem 0.5rem !important;
+  }
+}
+
+/* 4. Leaderboard Tabs Smooth Horizontal Scroll on Mobile */
+@media (max-width: 767.98px) {
+  .section-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.85rem !important;
+    margin-bottom: 1.25rem !important;
+  }
+
+  .leaderboard-tabs {
+    display: flex !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    white-space: nowrap !important;
+    gap: 0.4rem !important;
+    padding-bottom: 4px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .leaderboard-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .tab-btn {
+    padding: 0.45rem 0.85rem !important;
+    font-size: 0.78rem !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* 5. Project Card Mobile Responsiveness */
+@media (max-width: 767.98px) {
+  .prow-card {
+    display: grid !important;
+    grid-template-columns: 34px 56px 1fr auto !important;
+    grid-template-rows: auto auto !important;
+    column-gap: 0.75rem !important;
+    row-gap: 0.65rem !important;
+    padding: 0.85rem 1rem !important;
+    align-items: center !important;
+  }
+
+  .prow-rank-box {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    font-size: 0.82rem !important;
+  }
+
+  .prow-thumb-link {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 56px !important;
+    min-width: 56px !important;
+    height: 44px !important;
+    border-radius: var(--radius-sm) !important;
+  }
+
+  .prow-body {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .prow-top-line {
+    gap: 0.35rem !important;
+  }
+
+  .prow-title {
+    font-size: 0.95rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .prow-desc {
+    display: none !important;
+  }
+
+  .prow-bottom-line {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    margin-top: 0 !important;
+    padding-top: 0.45rem !important;
+    border-top: 1px dashed rgba(0, 0, 0, 0.06) !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+
+  .prow-upvote-box {
+    grid-column: 4 !important;
+    grid-row: 1 !important;
+    margin-left: 0 !important;
+  }
+
+  .prow-vote-btn {
+    min-width: 56px !important;
+    padding: 0.4rem 0.65rem !important;
+  }
+
+  .prow-vote-btn .like-count {
+    font-size: 0.88rem !important;
+  }
+
+  .prow-vote-btn .vote-label {
+    font-size: 0.58rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .prow-card {
+    grid-template-columns: 30px 48px 1fr auto !important;
+    column-gap: 0.55rem !important;
+    padding: 0.75rem 0.85rem !important;
+  }
+
+  .prow-rank-box {
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 30px !important;
+    font-size: 0.75rem !important;
+  }
+
+  .prow-thumb-link {
+    width: 48px !important;
+    min-width: 48px !important;
+    height: 38px !important;
+  }
+
+  .prow-title {
+    font-size: 0.88rem !important;
+  }
+
+  .podium-badge {
+    font-size: 0.6rem !important;
+    padding: 0.1rem 0.4rem !important;
+  }
+
+  .prow-cat-pill {
+    display: none !important;
+  }
+
+  .prow-tags {
+    display: none !important;
+  }
+}
+
+/* 6. Detail Hero & Single Project Mobile */
+@media (max-width: 767.98px) {
+  .detail-hero {
+    padding: 1.5rem 0 !important;
+  }
+
+  .detail-title {
+    font-size: 1.6rem !important;
+  }
+
+  .detail-like-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 0.75rem 1.25rem !important;
+  }
+
+  .gallery-main-image {
+    max-height: 280px !important;
+  }
+}
+
+/* 7. Edit Profile & Form Pages Mobile */
+@media (max-width: 767.98px) {
+  .form-section {
+    padding: 1.5rem 0 3rem !important;
+  }
+
+  .form-card {
+    padding: 1.25rem 1rem !important;
+  }
+
+  .btn-submit {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 0.75rem 1.25rem !important;
+  }
+
+  #cancel-profile-btn {
+    width: 100% !important;
+    text-align: center !important;
+    justify-content: center !important;
+  }
 }

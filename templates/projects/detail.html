@@ -42,23 +42,33 @@
           <button
             class="detail-like-btn {% if is_liked %}liked{% endif %}"
             data-like-url="{% url 'projects:toggle_like' project.slug %}"
-            aria-label="{% if is_liked %}Unlike{% else %}Like{% endif %} this project"
+            aria-label="{% if is_liked %}Unlike{% else %}Boost{% endif %} this project"
             id="detail-like-btn"
           >
-            <i class="bi {% if is_liked %}bi-heart-fill{% else %}bi-heart{% endif %} like-icon" style="font-size:1.1rem;"></i>
-            {% if is_liked %}Liked{% else %}Like{% endif %}
-            <span class="like-count-display like-count">{{ like_count }}</span>
+            <svg class="vote-icon like-icon upvote-char-svg me-1" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path class="upvote-char-main" d="M12 2.5L3.8 11.5H8.5V20.5H15.5V11.5H20.2L12 2.5Z" />
+              <path class="upvote-char-core" d="M12 6.2L8 10.8H10.5V16.8H13.5V10.8H16L12 6.2Z" />
+            </svg>
+            <span class="vote-label">{% if is_liked %}Boosted{% else %}Boost Project{% endif %}</span>
+            <span class="like-count-display like-count ms-1">{{ like_count }}</span>
           </button>
           {% elif user == project.author %}
-          <span class="detail-like-btn" style="cursor:default;opacity:0.7;" title="You can't like your own project">
-            <i class="bi bi-heart-fill like-icon" style="font-size:1.1rem;"></i>
-            <span class="like-count-display">{{ like_count }}</span> likes received
+          <span class="detail-like-btn" style="cursor:default;opacity:0.75;" title="You cannot boost your own project">
+            <svg class="vote-icon like-icon upvote-char-svg me-1" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path class="upvote-char-main" d="M12 2.5L3.8 11.5H8.5V20.5H15.5V11.5H20.2L12 2.5Z" />
+              <path class="upvote-char-core" d="M12 6.2L8 10.8H10.5V16.8H13.5V10.8H16L12 6.2Z" />
+            </svg>
+            <span class="vote-label">Boosts</span>
+            <span class="like-count-display ms-1">{{ like_count }}</span>
           </span>
           {% else %}
           <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="detail-like-btn" id="detail-like-login-btn">
-            <i class="bi bi-heart like-icon" style="font-size:1.1rem;"></i>
-            Like
-            <span class="like-count-display">{{ like_count }}</span>
+            <svg class="vote-icon like-icon upvote-char-svg me-1" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path class="upvote-char-main" d="M12 2.5L3.8 11.5H8.5V20.5H15.5V11.5H20.2L12 2.5Z" />
+              <path class="upvote-char-core" d="M12 6.2L8 10.8H10.5V16.8H13.5V10.8H16L12 6.2Z" />
+            </svg>
+            <span class="vote-label">Boost Project</span>
+            <span class="like-count-display ms-1">{{ like_count }}</span>
           </a>
           {% endif %}
         </div>

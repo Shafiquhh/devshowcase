@@ -127,7 +127,11 @@ STATIC_ROOT = BASE_DIR / config('STATIC_ROOT', default='staticfiles')
 
 # Media files
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / config('MEDIA_ROOT', default='media')
+IS_VERCEL = 'VERCEL' in os.environ or os.environ.get('VERCEL') == '1'
+if IS_VERCEL:
+    MEDIA_ROOT = Path('/tmp') / 'media'
+else:
+    MEDIA_ROOT = BASE_DIR / config('MEDIA_ROOT', default='media')
 
 # Storage backends (resilient on serverless without strict manifest failures)
 STORAGES = {

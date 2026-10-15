@@ -88,11 +88,15 @@ def edit_profile(request, username=None):
         profile_form = ProfileUpdateForm(request.POST, request.FILES, instance=profile)
 
         if user_form.is_valid() and profile_form.is_valid():
-            with transaction.atomic():
-                user_form.save()
-                profile_form.save()
-            messages.success(request, 'Your profile has been updated!')
-            return redirect('accounts:profile', username=request.user.username)
+            try:
+                with transaction.atomic():
+                    saved_user = user_form.save()
+                    profile_form.save()
+                messages.success(request, 'Your profile has been updated!')
+                return redirect('accounts:profile', username=saved_user.username)
+            except Exception as e:
+                logger.exception("Error saving profile: %s", e)
+                messages.error(request, f'Could not save profile changes: {str(e)}')
         else:
             messages.error(request, 'Please correct the errors below.')
     else:

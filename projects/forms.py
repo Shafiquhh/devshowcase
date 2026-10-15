@@ -54,7 +54,8 @@ class ProjectForm(forms.ModelForm):
 
     def clean_thumbnail(self):
         thumbnail = self.cleaned_data.get('thumbnail')
-        if thumbnail and hasattr(thumbnail, 'file'):
+        from django.core.files.uploadedfile import UploadedFile
+        if thumbnail and isinstance(thumbnail, UploadedFile):
             validate_image_file(thumbnail)
         return thumbnail
 

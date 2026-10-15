@@ -85,7 +85,9 @@ class ProfileUpdateForm(forms.ModelForm):
 
     def clean_avatar(self):
         avatar = self.cleaned_data.get('avatar')
-        if avatar and hasattr(avatar, 'file'):
+        from django.core.files.uploadedfile import UploadedFile
+        # Only validate when a new file was actually uploaded by user
+        if avatar and isinstance(avatar, UploadedFile):
             # Check size
             if avatar.size > 2 * 1024 * 1024:
                 raise forms.ValidationError("Avatar image must be 2 MB or smaller.")
@@ -101,6 +103,9 @@ class ProfileUpdateForm(forms.ModelForm):
             except forms.ValidationError:
                 raise
             except Exception:
-                avatar.seek(0)
+                try:
+                    avatar.seek(0)
+                except Exception:
+                    pass
                 raise forms.ValidationError("The uploaded file is not a valid image.")
         return avatar
