@@ -5,6 +5,9 @@ from .models import UserProfile
 from PIL import Image as PILImage
 
 
+from .captcha import verify_captcha, generate_captcha
+
+
 class RegisterForm(UserCreationForm):
     email = forms.EmailField(required=True, widget=forms.EmailInput(attrs={
         'class': 'form-control',
@@ -18,6 +21,20 @@ class RegisterForm(UserCreationForm):
         'class': 'form-control',
         'placeholder': 'Last name (optional)',
     }))
+    captcha_answer = forms.CharField(
+        label="Human Verification",
+        required=True,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Enter result',
+            'autocomplete': 'off',
+            'id': 'id_captcha_answer',
+        }),
+    )
+    captcha_token = forms.CharField(
+        required=True,
+        widget=forms.HiddenInput(attrs={'id': 'id_captcha_token'}),
+    )
 
     class Meta:
         model = User
@@ -26,13 +43,23 @@ class RegisterForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field_name, field in self.fields.items():
-            field.widget.attrs.update({'class': 'form-control'})
+            if field_name != 'captcha_token':
+                field.widget.attrs.update({'class': 'form-control'})
 
     def clean_email(self):
         email = self.cleaned_data.get('email')
         if User.objects.filter(email=email).exists():
             raise forms.ValidationError("A user with this email already exists.")
         return email
+
+    def clean(self):
+        cleaned_data = super().clean()
+        captcha_answer = cleaned_data.get('captcha_answer')
+        captcha_token = cleaned_data.get('captcha_token')
+
+        if not verify_captcha(captcha_answer, captcha_token):
+            self.add_error('captcha_answer', 'Incorrect answer. Please solve the security question.')
+        return cleaned_data
 
     def save(self, commit=True):
         user = super().save(commit=False)

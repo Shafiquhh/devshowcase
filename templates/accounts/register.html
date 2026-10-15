@@ -73,6 +73,27 @@
         {% endif %}
       </div>
 
+      <!-- CAPTCHA Human Verification -->
+      <div class="mb-4 captcha-box">
+        <label class="form-label d-flex align-items-center justify-content-between mb-2">
+          <span><i class="bi bi-shield-check text-accent me-1"></i> Human Verification <span style="color:var(--danger);">*</span></span>
+          <button type="button" class="btn-refresh-captcha" id="refresh-captcha-btn" title="Get a different question">
+            <i class="bi bi-arrow-clockwise"></i> New question
+          </button>
+        </label>
+        <div class="input-group">
+          <span class="input-group-text captcha-badge" id="captcha-question-display">
+            What is <strong class="mx-1" id="captcha-math-text">{{ captcha_question }}</strong> = ?
+          </span>
+          {{ form.captcha_answer }}
+        </div>
+        {{ form.captcha_token }}
+        {% if form.captcha_answer.errors %}
+          <div class="invalid-feedback d-block">{{ form.captcha_answer.errors|join:', ' }}</div>
+        {% endif %}
+        <div class="form-text">Solve this quick question to protect against bot accounts.</div>
+      </div>
+
       <button type="submit" class="btn-submit w-100 justify-content-center" id="register-submit-btn">
         <i class="bi bi-person-plus"></i> Create Account
       </button>
@@ -85,4 +106,37 @@
     </a>
   </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const refreshBtn = document.getElementById('refresh-captcha-btn');
+if (refreshBtn) {
+  refreshBtn.addEventListener('click', async function() {
+    const icon = this.querySelector('i');
+    if (icon) icon.style.transform = 'rotate(360deg)';
+    try {
+      const res = await fetch("{% url 'accounts:captcha_refresh' %}");
+      if (res.ok) {
+        const data = await res.json();
+        const mathText = document.getElementById('captcha-math-text');
+        const tokenInput = document.getElementById('id_captcha_token');
+        const answerInput = document.getElementById('id_captcha_answer');
+        if (mathText) mathText.textContent = data.question;
+        if (tokenInput) tokenInput.value = data.token;
+        if (answerInput) {
+          answerInput.value = '';
+          answerInput.focus();
+        }
+      }
+    } catch (e) {
+      console.error('Failed to refresh captcha', e);
+    } finally {
+      setTimeout(() => {
+        if (icon) icon.style.transform = '';
+      }, 500);
+    }
+  });
+}
+</script>
 {% endblock %}

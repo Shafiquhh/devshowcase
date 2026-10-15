@@ -8,12 +8,17 @@ from django.db import transaction
 from .forms import RegisterForm, LoginForm, UserUpdateForm, ProfileUpdateForm
 from .models import UserProfile
 
+from django.http import JsonResponse
+from .captcha import generate_captcha
+
 logger = logging.getLogger(__name__)
 
 
 def register(request):
     if request.user.is_authenticated:
         return redirect('projects:home')
+
+    captcha = generate_captcha()
 
     if request.method == 'POST':
         form = RegisterForm(request.POST)
@@ -27,10 +32,22 @@ def register(request):
             return redirect('projects:home')
         else:
             messages.error(request, 'Please correct the errors below.')
+            # Provide fresh challenge on invalid submission
+            form.fields['captcha_token'].initial = captcha['token']
     else:
-        form = RegisterForm()
+        form = RegisterForm(initial={'captcha_token': captcha['token']})
 
-    return render(request, 'accounts/register.html', {'form': form})
+    return render(request, 'accounts/register.html', {
+        'form': form,
+        'captcha_question': captcha['question'],
+        'captcha_token': captcha['token'],
+    })
+
+
+def refresh_captcha_view(request):
+    """AJAX endpoint to get a new security challenge without reloading."""
+    captcha = generate_captcha()
+    return JsonResponse(captcha)
 
 
 def login_view(request):
