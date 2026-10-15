@@ -4,7 +4,6 @@ A production-ready Django web application where developers can upload projects, 
 
 ---
 ...
- 
 ## Features
 
 - **Project Discovery** — Leaderboards for Today, This Week, All Time, and Newest
