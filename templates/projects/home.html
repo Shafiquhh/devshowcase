@@ -110,23 +110,137 @@
 <!-- Leaderboard Arena Section -->
 <section class="leaderboard-section" id="leaderboard-arena">
   <div class="container">
-    <!-- Live Arena Sprint Status Banner -->
-    <div class="arena-sprint-bar mb-4">
-      <div class="sprint-status-left">
-        <div class="pulse-beacon">
-          <span class="pulse-beacon-dot"></span>
-          <span class="pulse-beacon-ring"></span>
+    <!-- Champion Spotlight Stage & Personal Rank HUD -->
+    {% if champion_project %}
+    <div class="champion-spotlight-stage mb-4">
+      <div class="champion-card">
+        <!-- Crown & Timer Header -->
+        <div class="champion-header">
+          <div class="champion-crown-tag">
+            <i class="bi bi-trophy-fill text-warning me-1"></i>
+            <span>#1 REIGNING CHAMPION</span>
+          </div>
+          <div class="champion-timer-badge">
+            <i class="bi bi-clock-history text-accent me-1"></i>
+            <span>Sprint resets in: <strong id="daily-sprint-timer" class="text-accent ms-1">--h --m --s</strong></span>
+          </div>
         </div>
-        <div class="sprint-info">
-          <span class="sprint-tag"><i class="bi bi-lightning-charge-fill text-warning"></i> LIVE ARENA SPRINT</span>
-          <h3 class="sprint-title">Compete for Today's #1 Daily Champion</h3>
+
+        <div class="champion-body">
+          <!-- Big Dynamic Icon with Gradient -->
+          <a href="{{ champion_project.get_absolute_url }}" class="champion-icon-wrap {{ champion_project.gradient_theme }}" aria-label="{{ champion_project.title }}">
+            <i class="bi {{ champion_project.category_icon }}"></i>
+          </a>
+
+          <!-- Project Details -->
+          <div class="champion-content">
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+              <span class="prow-cat-pill">{{ champion_project.get_category_display }}</span>
+              <span class="champion-author">
+                by <a href="{% url 'accounts:profile' champion_project.author.username %}" class="fw-semibold">@{{ champion_project.author.username }}</a>
+              </span>
+            </div>
+            <h2 class="champion-title">
+              <a href="{{ champion_project.get_absolute_url }}">{{ champion_project.title }}</a>
+            </h2>
+            <p class="champion-desc">{{ champion_project.description|truncatewords:24 }}</p>
+
+            <div class="champion-actions">
+              {% if champion_project.demo_url %}
+              <a href="{{ champion_project.demo_url }}" target="_blank" rel="noopener" class="btn-champion-link">
+                <i class="bi bi-box-arrow-up-right"></i> Live Demo
+              </a>
+              {% endif %}
+              {% if champion_project.github_url %}
+              <a href="{{ champion_project.github_url }}" target="_blank" rel="noopener" class="btn-champion-link">
+                <i class="bi bi-github"></i> GitHub
+              </a>
+              {% endif %}
+              <a href="{{ champion_project.get_absolute_url }}" class="btn-champion-link primary">
+                View Project <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Boost Button on Champion -->
+          <div class="champion-vote-box">
+            <button
+              class="vote-btn {% if champion_project.pk in liked_ids %}liked{% endif %}"
+              data-like-url="{% url 'projects:toggle_like' champion_project.slug %}"
+              {% if not user.is_authenticated %}
+                data-requires-auth="true"
+                data-login-url="{% url 'accounts:login' %}?next={{ request.path }}"
+              {% endif %}
+              aria-label="Boost {{ champion_project.title }}"
+            >
+              <svg class="vote-icon like-icon upvote-char-svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path class="upvote-char-main" d="M12 2.5L3.8 11.5H8.5V20.5H15.5V11.5H20.2L12 2.5Z" />
+                <path class="upvote-char-core" d="M12 6.2L8 10.8H10.5V16.8H13.5V10.8H16L12 6.2Z" />
+              </svg>
+              <span class="like-count fw-bold" style="font-size:1.05rem;">
+                {% if tab == 'today' %}{{ champion_project.tab_likes|default:champion_project.total_likes }}{% else %}{{ champion_project.total_likes }}{% endif %}
+              </span>
+              <span class="vote-label" style="font-size:0.75rem;">{% if champion_project.pk in liked_ids %}Boosted{% else %}Boost{% endif %}</span>
+            </button>
+          </div>
         </div>
       </div>
-      <div class="sprint-timer-card">
-        <span class="timer-desc"><i class="bi bi-clock-history"></i> Today's Race Resets In</span>
-        <span class="timer-digits" id="daily-sprint-timer">--h --m --s</span>
-      </div>
+
+      <!-- Logged-in User's Competing Build Status Banner -->
+      {% if user.is_authenticated %}
+        {% if user_top_project %}
+        <div class="user-rank-hud">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="user-hud-badge">
+              <i class="bi bi-crosshair text-danger me-1"></i> YOUR COMPETING BUILD
+            </span>
+            <span class="user-hud-title">
+              <a href="{{ user_top_project.get_absolute_url }}">"{{ user_top_project.title }}"</a>
+            </span>
+            <span class="user-hud-rank">
+              {% if user_top_project_rank == 1 %}
+                <span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:800;"><i class="bi bi-trophy-fill text-warning me-1"></i> #1 Champion</span>
+              {% elif user_top_project_rank <= 3 %}
+                <span class="badge" style="background:var(--accent-subtle);color:var(--accent);border:1px solid var(--accent-border);font-weight:800;"><i class="bi bi-award-fill me-1"></i> Podium Rank #{{ user_top_project_rank }}</span>
+              {% else %}
+                <span class="badge" style="background:var(--bg-tertiary);color:var(--text-secondary);border:1px solid var(--border);font-weight:800;">Rank #{{ user_top_project_rank }}</span>
+              {% endif %}
+            </span>
+            <span class="user-hud-stats text-muted small">
+              <i class="bi bi-lightning-charge-fill text-warning me-1"></i>
+              <strong>{% if tab == 'today' %}{{ user_top_project.tab_likes|default:user_top_project.total_likes }}{% else %}{{ user_top_project.total_likes }}{% endif %}</strong> boosts
+            </span>
+          </div>
+
+          <div class="d-flex align-items-center gap-2 mt-2 mt-md-0 ms-md-auto">
+            {% if user_top_project_rank > 1 and boosts_to_podium %}
+              <span class="user-hud-tip text-muted small">
+                <i class="bi bi-arrow-up-right text-success"></i> <strong>{{ boosts_to_podium }} boost{{ boosts_to_podium|pluralize }}</strong> to climb!
+              </span>
+            {% elif user_top_project_rank == 1 %}
+              <span class="user-hud-tip text-success small fw-bold">
+                <i class="bi bi-shield-check"></i> Defending your #1 crown!
+              </span>
+            {% endif %}
+            <a href="{{ user_top_project.get_absolute_url }}" class="btn btn-sm btn-outline-accent" style="font-size:0.75rem;padding:0.25rem 0.65rem;">
+              View Your Project
+            </a>
+          </div>
+        </div>
+        {% else %}
+        <div class="user-rank-hud empty-hud">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-rocket-takeoff text-accent fs-5"></i>
+            <span class="small" style="color:var(--text-secondary);">You don't have a project competing in the arena yet!</span>
+          </div>
+          <a href="{% url 'projects:create' %}" class="btn btn-sm btn-upload ms-auto" style="font-size:0.78rem;padding:0.35rem 0.85rem;">
+            <i class="bi bi-plus-lg me-1"></i> Enter a Project
+          </a>
+        </div>
+        {% endif %}
+      {% endif %}
     </div>
+    {% endif %}
 
     <!-- Section Header & Tabs -->
     <div class="section-header">

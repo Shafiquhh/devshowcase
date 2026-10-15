@@ -98,6 +98,9 @@ from django.views.decorators.cache import never_cache
 @login_required
 @never_cache
 def edit_profile(request, username=None):
+    # Always pull latest committed user data from database to prevent stale cache
+    request.user.refresh_from_db()
+
     if username and username != request.user.username and not request.user.is_superuser:
         messages.warning(request, "You can only edit your own profile.")
         return redirect('accounts:edit_profile', username=request.user.username)

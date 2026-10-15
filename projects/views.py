@@ -87,6 +87,34 @@ def home(request):
             .values_list('project_id', flat=True)
         )
 
+    # #1 Champion Project on current leaderboard
+    champion_project = projects.first() if projects.exists() else None
+
+    # User's top project standing in the competition
+    user_top_project = None
+    user_top_project_rank = None
+    boosts_to_podium = None
+
+    if request.user.is_authenticated:
+        user_top_project = projects.filter(author=request.user).first()
+        if user_top_project:
+            user_vote_val = getattr(user_top_project, 'tab_likes', 0)
+            ahead_count = projects.filter(
+                Q(tab_likes__gt=user_vote_val) |
+                Q(tab_likes=user_vote_val, total_count__gt=user_top_project.total_count) |
+                Q(tab_likes=user_vote_val, total_count=user_top_project.total_count, created_at__lt=user_top_project.created_at)
+            ).count()
+            user_top_project_rank = ahead_count + 1
+
+            if user_top_project_rank > 1:
+                target_idx = 0 if user_top_project_rank == 2 else min(user_top_project_rank - 2, 2)
+                try:
+                    target_project = projects[target_idx]
+                    target_votes = getattr(target_project, 'tab_likes', 0)
+                    boosts_to_podium = max(1, target_votes - user_vote_val + 1)
+                except Exception:
+                    boosts_to_podium = 1
+
     context = {
         'projects': projects_page,
         'tab': tab,
@@ -94,6 +122,10 @@ def home(request):
         'categories': CATEGORY_CHOICES,
         'total_projects': Project.objects.count(),
         'total_users': User.objects.count(),
+        'champion_project': champion_project,
+        'user_top_project': user_top_project,
+        'user_top_project_rank': user_top_project_rank,
+        'boosts_to_podium': boosts_to_podium,
     }
     return render(request, 'projects/home.html', context)
 

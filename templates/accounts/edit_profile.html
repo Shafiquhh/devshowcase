@@ -14,7 +14,7 @@
       <p style="color:var(--text-muted);">Update your account information and profile details.</p>
     </div>
 
-    <form method="post" enctype="multipart/form-data" id="edit-profile-form" novalidate>
+    <form method="post" id="edit-profile-form" novalidate autocomplete="off">
       {% csrf_token %}
 
       <!-- Account Info -->

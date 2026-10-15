@@ -2831,3 +2831,244 @@ html, body {
   }
 }
 
+/* ---- 11. Champion Spotlight Stage & Personal Rank HUD ---- */
+.champion-spotlight-stage {
+  margin-top: 0.5rem;
+}
+
+.champion-card {
+  background: #ffffff;
+  border: 2px solid #f59e0b;
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.75rem;
+  box-shadow: 0 10px 30px -5px rgba(245, 158, 11, 0.18),
+              0 0 0 1px rgba(245, 158, 11, 0.1);
+  position: relative;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.champion-card:hover {
+  box-shadow: 0 16px 36px -4px rgba(245, 158, 11, 0.28);
+}
+
+.champion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.champion-crown-tag {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 9999px;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.2);
+}
+
+.champion-timer-badge {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  padding: 0.3rem 0.85rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.champion-body {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.champion-icon-wrap {
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.25rem;
+  color: #ffffff;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  text-decoration: none;
+  transition: transform var(--transition);
+}
+
+.champion-icon-wrap:hover {
+  transform: scale(1.06);
+}
+
+.champion-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.champion-author {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.champion-author a {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.champion-author a:hover {
+  color: var(--accent);
+}
+
+.champion-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0.15rem 0 0.4rem;
+}
+
+.champion-title a {
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.champion-title a:hover {
+  color: var(--accent);
+}
+
+.champion-desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.85rem;
+  line-height: 1.45;
+}
+
+.champion-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-champion-link {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: all var(--transition);
+}
+
+.btn-champion-link:hover {
+  background: var(--bg-tertiary);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn-champion-link.primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.btn-champion-link.primary:hover {
+  background: var(--accent-hover);
+  color: #ffffff;
+}
+
+.champion-vote-box {
+  flex-shrink: 0;
+}
+
+.champion-vote-box .vote-btn {
+  min-width: 68px;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 2px solid #f59e0b;
+}
+
+.champion-vote-box .vote-btn.liked {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border-color: #d97706;
+}
+
+/* ---- Personal Rank HUD ---- */
+.user-rank-hud {
+  margin-top: 0.75rem;
+  background: linear-gradient(135deg, rgba(94, 106, 210, 0.06), rgba(94, 106, 210, 0.02));
+  border: 1px dashed rgba(94, 106, 210, 0.35);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.user-hud-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.user-hud-title a {
+  font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.user-hud-title a:hover {
+  color: var(--accent);
+}
+
+.user-rank-hud.empty-hud {
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border);
+}
+
+@media (max-width: 767.98px) {
+  .champion-card {
+    padding: 1.15rem 1rem;
+  }
+  .champion-body {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .champion-vote-box {
+    width: 100%;
+  }
+  .champion-vote-box .vote-btn {
+    width: 100%;
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .user-rank-hud {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+
