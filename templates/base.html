@@ -28,6 +28,7 @@
 <!-- Navigation -->
 <nav class="navbar navbar-expand-lg sticky-top" id="main-nav">
   <div class="container">
+    <!-- Brand -->
     <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'projects:home' %}">
       <div class="brand-icon">
         <i class="bi bi-code-slash"></i>
@@ -35,23 +36,77 @@
       <span class="brand-text">Dev<span class="brand-highlight">Showcase</span></span>
     </a>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+    <!-- Mobile Header Actions (Visible on Mobile only < 992px) -->
+    <div class="d-flex align-items-center gap-2 d-lg-none">
+      {% if user.is_authenticated %}
+        <!-- Mobile Header Notification Bell -->
+        <div class="dropdown">
+          <a class="nav-link nav-notification-btn mobile-header-notif position-relative d-flex align-items-center justify-content-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="mobile-notifications-toggle" title="Notifications">
+            <i class="bi bi-bell-fill"></i>
+            {% if unread_notifications_count > 0 %}
+              <span class="notification-badge" id="mobile-notif-badge">{{ unread_notifications_count }}</span>
+            {% endif %}
+          </a>
+          <div class="dropdown-menu dropdown-menu-end notification-dropdown p-0 shadow-lg mobile-dropdown-panel" aria-labelledby="mobile-notifications-toggle">
+            <div class="notification-header d-flex justify-content-between align-items-center p-3 border-bottom">
+              <h6 class="mb-0 fw-bold" style="font-size:0.92rem;"><i class="bi bi-bell me-1 text-accent"></i> Notifications</h6>
+              {% if unread_notifications_count > 0 %}
+              <form method="post" action="{% url 'projects:notifications_mark_all_read' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-link text-accent p-0 text-decoration-none" style="font-size:0.78rem;">Mark all as read</button>
+              </form>
+              {% endif %}
+            </div>
+            <div class="notification-list" style="max-height:320px;overflow-y:auto;">
+              {% if recent_notifications %}
+                {% for notif in recent_notifications %}
+                <a href="{% url 'projects:notification_read' notif.pk %}" class="notification-item d-flex align-items-start gap-2 p-3 border-bottom text-decoration-none {% if not notif.is_read %}unread{% endif %}">
+                  <div class="notif-icon-circle flex-shrink-0">
+                    <i class="bi {% if notif.notification_type == 'boost' %}bi-lightning-charge-fill text-warning{% else %}bi-bell-fill text-accent{% endif %}"></i>
+                  </div>
+                  <div class="flex-grow-1 min-w-0">
+                    <div class="notif-title fw-semibold text-truncate" style="color:var(--text-primary);font-size:0.86rem;">{{ notif.title }}</div>
+                    <div class="notif-message text-muted small text-break">{{ notif.message }}</div>
+                    <div class="notif-time text-muted" style="font-size:0.72rem;margin-top:2px;">{{ notif.created_at|timesince }} ago</div>
+                  </div>
+                  {% if not notif.is_read %}
+                    <span class="unread-dot flex-shrink-0" title="Unread"></span>
+                  {% endif %}
+                </a>
+                {% endfor %}
+              {% else %}
+                <div class="p-4 text-center text-muted">
+                  <i class="bi bi-inbox fs-3 d-block mb-1 opacity-50"></i>
+                  <p class="mb-0 small">No notifications yet.</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
 
+      <!-- Custom Animated Hamburger Toggler -->
+      <button class="navbar-toggler custom-nav-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation" id="navbar-toggler-btn">
+        <span class="toggler-bar bar-1"></span>
+        <span class="toggler-bar bar-2"></span>
+        <span class="toggler-bar bar-3"></span>
+      </button>
+    </div>
+
+    <!-- Navigation Content Collapsible -->
     <div class="collapse navbar-collapse" id="navbarContent">
-      <!-- Search -->
-      <form class="d-flex mx-auto nav-search-form" action="{% url 'projects:search' %}" method="get" role="search">
+      <!-- Search Form -->
+      <form class="d-flex nav-search-form my-2 my-lg-0 mx-lg-auto" action="{% url 'projects:search' %}" method="get" role="search">
         <div class="input-group nav-search-group">
-          <input class="form-control" type="search" name="q" placeholder="Search projects..." aria-label="Search projects" value="{{ request.GET.q|default:'' }}" />
+          <input class="form-control" type="search" name="q" placeholder="Search projects, tags..." aria-label="Search projects" value="{{ request.GET.q|default:'' }}" />
           <button class="btn btn-search" type="submit" aria-label="Submit search">
             <i class="bi bi-search"></i>
           </button>
         </div>
       </form>
 
-      <!-- Nav links -->
-      <ul class="navbar-nav ms-auto align-items-center gap-1">
+      <!-- Desktop Nav Items (Visible on Desktop >= 992px) -->
+      <ul class="navbar-nav ms-auto align-items-center gap-1 d-none d-lg-flex">
         <li class="nav-item">
           <a class="nav-link" href="{% url 'projects:home' %}#leaderboard-arena">
             <i class="bi bi-trophy text-warning me-1"></i>Leaderboard
@@ -70,7 +125,7 @@
             </a>
           </li>
 
-          <!-- Notifications Dropdown -->
+          <!-- Notifications Dropdown (Desktop) -->
           <li class="nav-item dropdown ms-2">
             <a class="nav-link nav-notification-btn position-relative d-flex align-items-center justify-content-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="notifications-toggle" title="Notifications">
               <i class="bi bi-bell-fill" style="font-size:1.15rem;"></i>
@@ -115,7 +170,7 @@
             </div>
           </li>
 
-          <!-- User Menu Dropdown -->
+          <!-- User Menu Dropdown (Desktop) -->
           <li class="nav-item dropdown ms-2">
             <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 user-dropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="user-menu-toggle">
               <div class="nav-avatar-placeholder">{{ user.username|slice:":1"|upper }}</div>
@@ -159,6 +214,87 @@
           </li>
         {% endif %}
       </ul>
+
+      <!-- Dedicated Mobile Drawer Menu (Visible ONLY on Mobile < 992px) -->
+      <div class="mobile-nav-panel d-lg-none mt-3 pt-3 border-top">
+        {% if user.is_authenticated %}
+          <!-- Mobile User Card -->
+          <div class="mobile-user-card d-flex align-items-center gap-3 p-3 mb-3">
+            <div class="mobile-user-avatar">{{ user.username|slice:":1"|upper }}</div>
+            <div class="min-w-0 flex-grow-1">
+              <div class="mobile-user-name fw-bold text-truncate">{{ user.get_full_name|default:user.username }}</div>
+              <div class="mobile-user-handle text-muted small">@{{ user.username }}</div>
+            </div>
+            <a href="{% url 'accounts:edit_profile' user.username %}" class="btn-mobile-settings" title="Edit Profile">
+              <i class="bi bi-gear-fill"></i>
+            </a>
+          </div>
+
+          <!-- Enter Project Primary CTA -->
+          <a class="btn-upload w-100 justify-content-center mb-3 py-2 text-center" href="{% url 'projects:create' %}" id="mobile-enter-project-btn">
+            <i class="bi bi-plus-lg me-1"></i> Enter Project
+          </a>
+
+          <!-- Mobile Nav Links -->
+          <div class="mobile-nav-links d-flex flex-column gap-1 mb-3">
+            <a class="mobile-nav-item" href="{% url 'projects:home' %}#leaderboard-arena">
+              <span class="mobile-nav-icon"><i class="bi bi-trophy-fill text-warning"></i></span>
+              <span class="flex-grow-1">Leaderboard</span>
+              <i class="bi bi-chevron-right text-muted small"></i>
+            </a>
+            <a class="mobile-nav-item" href="{% url 'projects:search' %}">
+              <span class="mobile-nav-icon"><i class="bi bi-compass-fill text-primary"></i></span>
+              <span class="flex-grow-1">Explore Builds</span>
+              <i class="bi bi-chevron-right text-muted small"></i>
+            </a>
+            <a class="mobile-nav-item" href="{% url 'accounts:profile' user.username %}">
+              <span class="mobile-nav-icon"><i class="bi bi-person-circle text-accent"></i></span>
+              <span class="flex-grow-1">My Profile</span>
+              <i class="bi bi-chevron-right text-muted small"></i>
+            </a>
+            {% if user.is_staff %}
+            <a class="mobile-nav-item" href="/admin/" target="_blank">
+              <span class="mobile-nav-icon"><i class="bi bi-shield-lock-fill text-danger"></i></span>
+              <span class="flex-grow-1">Admin Panel</span>
+              <i class="bi bi-box-arrow-up-right text-muted small"></i>
+            </a>
+            {% endif %}
+          </div>
+
+          <!-- Mobile Logout Button -->
+          <form method="post" action="{% url 'accounts:logout' %}" class="pt-2 border-top">
+            {% csrf_token %}
+            <button type="submit" class="mobile-logout-btn w-100 d-flex align-items-center gap-2">
+              <i class="bi bi-box-arrow-right text-danger"></i>
+              <span>Log Out</span>
+            </button>
+          </form>
+
+        {% else %}
+          <!-- Mobile Guest Menu -->
+          <div class="mobile-nav-links d-flex flex-column gap-1 mb-3">
+            <a class="mobile-nav-item" href="{% url 'projects:home' %}#leaderboard-arena">
+              <span class="mobile-nav-icon"><i class="bi bi-trophy-fill text-warning"></i></span>
+              <span class="flex-grow-1">Leaderboard</span>
+              <i class="bi bi-chevron-right text-muted small"></i>
+            </a>
+            <a class="mobile-nav-item" href="{% url 'projects:search' %}">
+              <span class="mobile-nav-icon"><i class="bi bi-compass-fill text-primary"></i></span>
+              <span class="flex-grow-1">Explore Builds</span>
+              <i class="bi bi-chevron-right text-muted small"></i>
+            </a>
+          </div>
+
+          <div class="d-flex flex-column gap-2 pt-2 border-top">
+            <a class="btn-upload w-100 justify-content-center py-2 text-center" href="{% url 'accounts:register' %}" id="mobile-guest-join-btn">
+              <i class="bi bi-lightning-charge-fill me-1"></i> Join Free
+            </a>
+            <a class="btn-register w-100 text-center py-2" href="{% url 'accounts:login' %}" id="mobile-guest-login-btn">
+              <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+            </a>
+          </div>
+        {% endif %}
+      </div>
     </div>
   </div>
 </nav>
