@@ -1,5 +1,4 @@
 # DevShowcase — Community Project Platform
-...........................................
 
 A production-ready Django web application where developers can upload projects, discover community work, and compete for visibility through likes.
 
