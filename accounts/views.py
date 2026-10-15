@@ -79,10 +79,21 @@ def logout_view(request):
     return redirect('projects:home')
 
 
+from django.db.models import Count
+
+
 def profile_view(request, username):
-    profile_user = get_object_or_404(User, username__iexact=username)
+    profile_user = get_object_or_404(
+        User.objects.select_related('profile'),
+        username__iexact=username
+    )
     profile, _ = UserProfile.objects.get_or_create(user=profile_user)
-    projects = profile_user.projects.order_by('-created_at')
+    projects = (
+        profile_user.projects
+        .prefetch_related('tags')
+        .annotate(likes_count=Count('likes'))
+        .order_by('-created_at')
+    )
     context = {
         'profile_user': profile_user,
         'profile': profile,

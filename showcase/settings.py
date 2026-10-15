@@ -86,6 +86,7 @@ if DATABASE_URL:
             'HOST': url.hostname or 'localhost',
             'PORT': url.port or 5432,
             'OPTIONS': db_options,
+            'CONN_MAX_AGE': config('CONN_MAX_AGE', default=600, cast=int),
         }
     }
 elif DB_ENGINE in ('postgresql', 'postgres'):
@@ -97,6 +98,7 @@ elif DB_ENGINE in ('postgresql', 'postgres'):
             'PASSWORD': config('DB_PASSWORD', default='postgres'),
             'HOST': config('DB_HOST', default='localhost'),
             'PORT': config('DB_PORT', default='5432'),
+            'CONN_MAX_AGE': config('CONN_MAX_AGE', default=600, cast=int),
         }
     }
 else:

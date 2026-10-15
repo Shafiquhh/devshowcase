@@ -120,8 +120,6 @@
         <a href="{{ project.get_absolute_url }}" class="prow-thumb-link" aria-label="View {{ project.title }}">
           {% if project.thumbnail %}
             <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" class="prow-thumb" loading="lazy" />
-          {% elif project.images.exists %}
-            <img src="{{ project.images.first.image.url }}" alt="{{ project.title }}" class="prow-thumb" loading="lazy" />
           {% else %}
             <div class="prow-thumb-placeholder">
               <i class="bi bi-code-slash"></i>
@@ -137,7 +135,7 @@
           </div>
           <p class="prow-desc">{{ project.description }}</p>
           <div class="prow-bottom-line">
-            {% if project.tags.exists %}
+            {% if project.tags.all %}
             <div class="prow-tags">
               {% for tag in project.tags.all|slice:":4" %}
               <span class="prow-tag">#{{ tag.name }}</span>
@@ -150,9 +148,9 @@
 
         <!-- Right: Action & Stats -->
         <div class="prow-upvote-box">
-          <div class="prow-vote-btn is-own" style="cursor:default;" title="{{ project.total_likes }} like{{ project.total_likes|pluralize }}">
+          <div class="prow-vote-btn is-own" style="cursor:default;" title="{{ project.likes_count }} like{{ project.likes_count|pluralize }}">
             <i class="bi bi-heart-fill vote-icon" style="color:var(--danger);"></i>
-            <span class="like-count">{{ project.total_likes }}</span>
+            <span class="like-count">{{ project.likes_count }}</span>
             <span class="vote-label">Likes</span>
           </div>
           {% if is_own_profile %}

@@ -134,7 +134,7 @@ def project_detail(request, slug):
     """Detailed project view with all images, likes, links."""
     project = get_object_or_404(
         Project.objects.select_related('author', 'author__profile')
-        .prefetch_related('tags', 'images'),
+        .prefetch_related('tags'),
         slug=slug,
     )
     is_liked = project.is_liked_by(request.user)
@@ -145,7 +145,6 @@ def project_detail(request, slug):
         'is_liked': is_liked,
         'like_count': like_count,
         'is_owner': request.user == project.author,
-        'images': project.images.all(),
     }
     return render(request, 'projects/detail.html', context)
 
