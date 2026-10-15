@@ -75,7 +75,11 @@ def profile_view(request, username):
     return render(request, 'accounts/profile.html', context)
 
 
+from django.views.decorators.cache import never_cache
+
+
 @login_required
+@never_cache
 def edit_profile(request, username=None):
     if username and username != request.user.username and not request.user.is_superuser:
         messages.warning(request, "You can only edit your own profile.")

@@ -187,3 +187,17 @@
   </div>
 </section>
 {% endblock %}
+
+{% block extra_js %}
+<script>
+{% if messages %}
+  {% for message in messages %}
+    {% if 'profile has been updated' in message.message|lower %}
+      try {
+        sessionStorage.setItem('profile_edit_saved', 'true');
+      } catch (e) {}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+</script>
+{% endblock %}

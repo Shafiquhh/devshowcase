@@ -7,7 +7,7 @@
 <section class="form-section">
   <div class="container" style="max-width: 720px;">
     <div class="mb-4">
-      <a href="{% url 'accounts:profile' user.username %}" style="color:var(--text-muted);font-size:0.875rem;display:inline-flex;align-items:center;gap:0.375rem;margin-bottom:1rem;text-decoration:none;">
+      <a href="{% url 'accounts:profile' user.username %}" onclick="if(window.history.length > 1){ event.preventDefault(); window.history.back(); }" style="color:var(--text-muted);font-size:0.875rem;display:inline-flex;align-items:center;gap:0.375rem;margin-bottom:1rem;text-decoration:none;">
         <i class="bi bi-arrow-left"></i> Back to Profile
       </a>
       <h1 style="font-size:2rem;font-weight:800;margin-bottom:0.5rem;">Edit Profile</h1>
@@ -109,7 +109,7 @@
         <button type="submit" class="btn-submit" id="save-profile-btn">
           <i class="bi bi-check-lg"></i> Save Changes
         </button>
-        <a href="{% url 'accounts:profile' user.username %}" class="btn-outline-accent" id="cancel-profile-btn">
+        <a href="{% url 'accounts:profile' user.username %}" onclick="if(window.history.length > 1){ event.preventDefault(); window.history.back(); }" class="btn-outline-accent" id="cancel-profile-btn">
           Cancel
         </a>
       </div>
@@ -142,5 +142,34 @@ if (avatarInput) {
     }
   });
 }
+
+// History management: prevent landing back on edit form after saving
+const editForm = document.getElementById('edit-profile-form');
+if (editForm) {
+  editForm.addEventListener('submit', function() {
+    sessionStorage.setItem('profile_edit_saved', 'true');
+  });
+}
+
+// When navigating via browser back button after a save, skip the edit page
+window.addEventListener('pageshow', function (event) {
+  const perfEntries = (window.performance && window.performance.getEntriesByType)
+    ? window.performance.getEntriesByType('navigation')
+    : null;
+  const isBack = event.persisted || 
+    (perfEntries && perfEntries[0] && perfEntries[0].type === 'back_forward') ||
+    (window.performance && window.performance.navigation && window.performance.navigation.type === 2);
+
+  const justSaved = sessionStorage.getItem('profile_edit_saved') === 'true';
+
+  if (isBack && justSaved) {
+    sessionStorage.removeItem('profile_edit_saved');
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.replace("{% url 'accounts:profile' user.username %}");
+    }
+  }
+});
 </script>
 {% endblock %}
