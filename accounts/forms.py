@@ -28,6 +28,11 @@ class RegisterForm(UserCreationForm):
             'class': 'form-control',
             'placeholder': 'Enter result',
             'autocomplete': 'off',
+            'autocorrect': 'off',
+            'autocapitalize': 'off',
+            'spellcheck': 'false',
+            'inputmode': 'numeric',
+            'pattern': '[0-9]*',
             'id': 'id_captcha_answer',
         }),
     )

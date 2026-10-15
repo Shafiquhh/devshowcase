@@ -81,17 +81,19 @@
             <i class="bi bi-arrow-clockwise"></i> New question
           </button>
         </label>
-        <div class="input-group">
-          <span class="input-group-text captcha-badge" id="captcha-question-display">
+        <div class="captcha-input-container">
+          <div class="captcha-badge" id="captcha-question-display">
             What is <strong class="mx-1" id="captcha-math-text">{{ captcha_question }}</strong> = ?
-          </span>
-          {{ form.captcha_answer }}
+          </div>
+          <div class="captcha-input-wrap">
+            {{ form.captcha_answer }}
+          </div>
         </div>
-        {{ form.captcha_token }}
+        <input type="hidden" name="captcha_token" value="{{ captcha_token }}" id="id_captcha_token">
         {% if form.captcha_answer.errors %}
           <div class="invalid-feedback d-block">{{ form.captcha_answer.errors|join:', ' }}</div>
         {% endif %}
-        <div class="form-text">Solve this quick question to protect against bot accounts.</div>
+        <div class="form-text mt-2">Solve this quick question to protect against bot accounts.</div>
       </div>
 
       <button type="submit" class="btn-submit w-100 justify-content-center" id="register-submit-btn">
@@ -112,11 +114,14 @@
 <script>
 const refreshBtn = document.getElementById('refresh-captcha-btn');
 if (refreshBtn) {
-  refreshBtn.addEventListener('click', async function() {
+  refreshBtn.addEventListener('click', async function(e) {
+    if (e) e.preventDefault();
     const icon = this.querySelector('i');
     if (icon) icon.style.transform = 'rotate(360deg)';
     try {
-      const res = await fetch("{% url 'accounts:captcha_refresh' %}");
+      const res = await fetch("{% url 'accounts:captcha_refresh' %}", {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
       if (res.ok) {
         const data = await res.json();
         const mathText = document.getElementById('captcha-math-text');

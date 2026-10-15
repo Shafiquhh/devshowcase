@@ -32,8 +32,7 @@ def register(request):
             return redirect('projects:home')
         else:
             messages.error(request, 'Please correct the errors below.')
-            # Provide fresh challenge on invalid submission
-            form.fields['captcha_token'].initial = captcha['token']
+            captcha = generate_captcha()
     else:
         form = RegisterForm(initial={'captcha_token': captcha['token']})
 
