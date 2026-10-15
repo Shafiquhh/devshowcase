@@ -47,6 +47,7 @@ git clone <your-repo-url>
 cd devshowcase
 ```
 
+
 ### 2. Create and activate a virtual environment (recommended)
 
 ```bash
