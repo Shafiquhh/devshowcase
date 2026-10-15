@@ -17,6 +17,7 @@ A production-ready Django web application where developers can upload projects, 
 
 ---
 
+
 ## Technology Stack
 
 | Layer | Technology |
