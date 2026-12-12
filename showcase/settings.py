@@ -33,6 +33,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    'showcase.middleware.DatabaseResilienceMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -62,8 +63,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'showcase.wsgi.application'
 
-# Database - Supports DATABASE_URL (Render, Railway, Fly, Heroku), PostgreSQL, or SQLite
-DATABASE_URL = config('DATABASE_URL', default=None)
+# Database - Supports DATABASE_URL / POSTGRES_URL (Neon, Vercel Postgres, Render, Railway, etc.), PostgreSQL, or SQLite
+DATABASE_URL = config('DATABASE_URL', default=None) or config('POSTGRES_URL', default=None)
 DB_ENGINE = config('DB_ENGINE', default='sqlite3').lower()
 
 if DATABASE_URL:
@@ -71,10 +72,12 @@ if DATABASE_URL:
     url = urllib.parse.urlparse(DATABASE_URL)
     query_params = urllib.parse.parse_qs(url.query)
     
-    db_options = {}
+    db_options = {
+        'connect_timeout': config('DB_CONNECT_TIMEOUT', default=10, cast=int),
+    }
     if 'sslmode' in query_params:
         db_options['sslmode'] = query_params['sslmode'][0]
-    elif url.hostname and ('supabase' in url.hostname or 'neon' in url.hostname or 'render' in url.hostname or 'railway' in url.hostname):
+    elif url.hostname and any(h in url.hostname for h in ('neon', 'supabase', 'render', 'railway', 'vercel-storage', 'aiven', 'cockroach')):
         db_options['sslmode'] = 'require'
 
     # If using Supabase pooler, route to port 6543 (Transaction Mode) to support unlimited serverless clients

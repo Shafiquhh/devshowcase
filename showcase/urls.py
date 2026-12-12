@@ -1,13 +1,25 @@
 """URL configuration for showcase project."""
 from django.contrib import admin
-from django.urls import path, include
+from django.db import OperationalError, connections
+from django.http import JsonResponse
+from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
-
 from django.views.static import serve
-from django.urls import re_path
+
+
+def health_check(request):
+    """Lightweight health check that verifies database connectivity."""
+    try:
+        with connections['default'].cursor() as cursor:
+            cursor.execute('SELECT 1')
+        return JsonResponse({'status': 'ok', 'database': 'connected'})
+    except OperationalError:
+        return JsonResponse({'status': 'unavailable', 'database': 'disconnected'}, status=503)
+
 
 urlpatterns = [
+    path('health/', health_check, name='health_check'),
     path('admin/', admin.site.urls),
     path('', include('projects.urls', namespace='projects')),
     path('accounts/', include('accounts.urls', namespace='accounts')),

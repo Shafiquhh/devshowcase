@@ -25,3 +25,6 @@ Thumbs.db
 .coverage
 htmlcov/
 .pytest_cache/
+.neon
+node_modules/
+.env.local
